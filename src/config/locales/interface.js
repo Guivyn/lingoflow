@@ -1,5 +1,95 @@
 /** Interface text for all selectable application languages. */
 export const INTERFACE_I18N = {
+  onboarding_start: { zh: "快速开始", en: "Quick start" },
+  onboarding_intro: {
+    zh: "用几步设好语言与翻译服务，开始双语阅读。",
+    en: "Set your languages and translation service, then start reading bilingually.",
+  },
+  onboarding_language_step: { zh: "语言", en: "Languages" },
+  onboarding_service_step: { zh: "翻译服务", en: "Translation service" },
+  onboarding_experience_step: { zh: "开始体验", en: "Try LingoFlow" },
+  onboarding_source_language: { zh: "原文语言", en: "Source language" },
+  onboarding_target_language: { zh: "目标语言", en: "Translate into" },
+  onboarding_ai_provider: { zh: "AI 服务", en: "AI provider" },
+  onboarding_endpoint: { zh: "API Endpoint", en: "API endpoint" },
+  onboarding_api_key: { zh: "API Key", en: "API key" },
+  onboarding_model: { zh: "模型", en: "Model" },
+  onboarding_model_list_url: {
+    zh: "模型列表 Endpoint（可选）",
+    en: "Model list endpoint (optional)",
+  },
+  onboarding_load_models: { zh: "读取模型", en: "Load models" },
+  onboarding_test_connection: { zh: "测试连接", en: "Test connection" },
+  onboarding_skip_service: { zh: "暂时跳过", en: "Skip for now" },
+  onboarding_skip_all: { zh: "跳过引导", en: "Skip onboarding" },
+  onboarding_example_preview: { zh: "双语示例", en: "Bilingual preview" },
+  onboarding_translate_example: {
+    zh: "试译这段文字",
+    en: "Translate this example",
+  },
+  onboarding_configure_service: {
+    zh: "去配置翻译服务",
+    en: "Configure a translation service",
+  },
+  onboarding_page_help: {
+    zh: "网页双语：打开网页后，点击扩展图标并选择“翻译此页”。",
+    en: "Webpages: open the extension menu and choose “Translate this page.”",
+  },
+  onboarding_selection_help: {
+    zh: "划词翻译：选中一段文字，再点击出现的翻译按钮。",
+    en: "Selected text: select a passage, then click the translation button.",
+  },
+  onboarding_youtube_help: {
+    zh: "YouTube：打开带字幕的视频，LingoFlow 会按当前字幕设置显示双语字幕。",
+    en: "YouTube: open a captioned video and LingoFlow will use your subtitle settings.",
+  },
+  onboarding_example_source: {
+    zh: "Small habits make it easier to return to a book each day.",
+    en: "Small habits make it easier to return to a book each day.",
+  },
+  onboarding_example_translation: {
+    zh: "微小的习惯能让我们更容易每天重新翻开一本书。",
+    en: "微小的习惯能让我们更容易每天重新翻开一本书。",
+  },
+  onboarding_provider_note: {
+    zh: "可跳过此步。只有点击读取模型、测试连接或试译示例时才会发出请求。",
+    en: "You can skip this step. Requests are sent only when you click Load models, Test connection, or Translate this example.",
+  },
+  onboarding_key_note: {
+    zh: "密钥会保存在 LingoFlow 现有的本地设置中；不会显示在日志里。",
+    en: "The key is saved in LingoFlow’s existing local settings and is not written to logs.",
+  },
+  onboarding_models_loaded: {
+    zh: "已读取模型列表。",
+    en: "Model list loaded.",
+  },
+  onboarding_connection_success: {
+    zh: "连接成功，译文已返回。",
+    en: "Connection succeeded and returned a translation.",
+  },
+  onboarding_translation_success: {
+    zh: "示例翻译完成。",
+    en: "Example translated.",
+  },
+  onboarding_error_save: {
+    zh: "设置未能保存，请重试。",
+    en: "Settings could not be saved. Please try again.",
+  },
+  onboarding_error_request: {
+    zh: "请求失败，请检查 Endpoint、模型和密钥。",
+    en: "The request failed. Check the endpoint, model, and key.",
+  },
+  onboarding_error_no_models: {
+    zh: "没有读取到模型，请检查模型列表 Endpoint，或直接填写模型名称。",
+    en: "No models were returned. Check the model list endpoint or enter a model name.",
+  },
+  onboarding_error_required: {
+    zh: "请填写 Endpoint、模型和所需的 API Key。",
+    en: "Enter an endpoint, model, and API key if the provider requires one.",
+  },
+  onboarding_back: { zh: "上一步", en: "Back" },
+  onboarding_next: { zh: "继续", en: "Continue" },
+  onboarding_finish: { zh: "开始使用", en: "Start reading" },
   automatic_detection: {
     zh: "自动检测",
     en: "Detect language",
@@ -441,3 +531,198 @@ export const INTERFACE_I18N = {
     tr: "Yok",
   },
 };
+
+const ONBOARDING_OTHER_LOCALES = {
+  onboarding_start: [
+    "快速開始",
+    "クイックスタート",
+    "빠른 시작",
+    "Hızlı başlangıç",
+  ],
+  onboarding_intro: [
+    "設定語言和翻譯服務，開始雙語閱讀。",
+    "言語と翻訳サービスを設定して、バイリンガル読書を始めましょう。",
+    "언어와 번역 서비스를 설정하고 이중 언어로 읽어 보세요.",
+    "Dillerinizi ve çeviri hizmetini ayarlayın, iki dilli okumaya başlayın.",
+  ],
+  onboarding_language_step: ["語言", "言語", "언어", "Diller"],
+  onboarding_service_step: [
+    "翻譯服務",
+    "翻訳サービス",
+    "번역 서비스",
+    "Çeviri hizmeti",
+  ],
+  onboarding_experience_step: [
+    "試用 LingoFlow",
+    "LingoFlow を試す",
+    "LingoFlow 사용해 보기",
+    "LingoFlow’u deneyin",
+  ],
+  onboarding_source_language: [
+    "來源語言",
+    "翻訳元の言語",
+    "원본 언어",
+    "Kaynak dil",
+  ],
+  onboarding_target_language: [
+    "翻譯成",
+    "翻訳先の言語",
+    "번역 대상 언어",
+    "Çeviri dili",
+  ],
+  onboarding_ai_provider: [
+    "AI 服務提供者",
+    "AI プロバイダー",
+    "AI 제공업체",
+    "AI sağlayıcısı",
+  ],
+  onboarding_endpoint: [
+    "API 端點",
+    "API エンドポイント",
+    "API 엔드포인트",
+    "API uç noktası",
+  ],
+  onboarding_api_key: ["API 金鑰", "API キー", "API 키", "API anahtarı"],
+  onboarding_model: ["模型", "モデル", "모델", "Model"],
+  onboarding_model_list_url: [
+    "模型清單端點（選填）",
+    "モデル一覧のエンドポイント（任意）",
+    "모델 목록 엔드포인트(선택 사항)",
+    "Model listesi uç noktası (isteğe bağlı)",
+  ],
+  onboarding_load_models: [
+    "載入模型",
+    "モデルを読み込む",
+    "모델 불러오기",
+    "Modelleri yükle",
+  ],
+  onboarding_test_connection: [
+    "測試連線",
+    "接続をテスト",
+    "연결 테스트",
+    "Bağlantıyı test et",
+  ],
+  onboarding_skip_service: [
+    "暫時略過",
+    "今はスキップ",
+    "지금 건너뛰기",
+    "Şimdilik atla",
+  ],
+  onboarding_skip_all: [
+    "略過設定流程",
+    "オンボーディングをスキップ",
+    "온보딩 건너뛰기",
+    "Başlangıç ayarlarını atla",
+  ],
+  onboarding_example_preview: [
+    "雙語預覽",
+    "バイリンガルプレビュー",
+    "이중 언어 미리 보기",
+    "İki dilli önizleme",
+  ],
+  onboarding_translate_example: [
+    "翻譯此範例",
+    "この例を翻訳",
+    "이 예문 번역하기",
+    "Bu örneği çevir",
+  ],
+  onboarding_configure_service: [
+    "設定翻譯服務",
+    "翻訳サービスを設定",
+    "번역 서비스 설정",
+    "Çeviri hizmetini yapılandır",
+  ],
+  onboarding_page_help: [
+    "網頁：開啟擴充功能選單，選擇「翻譯此頁面」。",
+    "ウェブページ：拡張機能メニューを開き、「このページを翻訳」を選択します。",
+    "웹페이지: 확장 프로그램 메뉴를 열고 ‘이 페이지 번역’을 선택하세요.",
+    "Web sayfaları: Uzantı menüsünü açıp “Bu sayfayı çevir”i seçin.",
+  ],
+  onboarding_selection_help: [
+    "選取文字：選取一段文字，再按一下翻譯按鈕。",
+    "選択したテキスト：文章を選択してから、翻訳ボタンをクリックします。",
+    "선택한 텍스트: 문장을 선택한 다음 번역 버튼을 클릭하세요.",
+    "Seçili metin: Bir bölümü seçin, ardından çeviri düğmesine tıklayın.",
+  ],
+  onboarding_youtube_help: [
+    "YouTube：開啟有字幕的影片，LingoFlow 會使用您的字幕設定。",
+    "YouTube：字幕付きの動画を開くと、LingoFlow が字幕設定を使用します。",
+    "YouTube: 자막이 있는 동영상을 열면 LingoFlow가 자막 설정을 사용합니다.",
+    "YouTube: Altyazılı bir video açın; LingoFlow altyazı ayarlarınızı kullanır.",
+  ],
+  onboarding_example_source: [
+    "Small habits make it easier to return to a book each day.",
+    "Small habits make it easier to return to a book each day.",
+    "Small habits make it easier to return to a book each day.",
+    "Small habits make it easier to return to a book each day.",
+  ],
+  onboarding_example_translation: [
+    "微小的習慣能讓我們更容易每天重新翻開一本書。",
+    "微小的習慣能讓我們更容易每天重新翻開一本書。",
+    "微小的習慣能讓我們更容易每天重新翻開一本書。",
+    "微小的習慣能讓我們更容易每天重新翻開一本書。",
+  ],
+  onboarding_provider_note: [
+    "您可以略過此步驟。只有在載入模型、測試連線或翻譯範例時，才會傳送請求。",
+    "この手順はスキップできます。モデルの読み込み、接続テスト、例文の翻訳をクリックした場合のみリクエストが送信されます。",
+    "이 단계는 건너뛸 수 있습니다. 모델 불러오기, 연결 테스트 또는 예문 번역을 클릭할 때만 요청이 전송됩니다.",
+    "Bu adımı atlayabilirsiniz. İstekler yalnızca modelleri yükle, bağlantıyı test et veya örneği çevir düğmelerine tıkladığınızda gönderilir.",
+  ],
+  onboarding_key_note: [
+    "金鑰會儲存在 LingoFlow 既有的本機設定中，不會寫入記錄檔。",
+    "キーは LingoFlow の既存のローカル設定に保存され、ログには記録されません。",
+    "키는 LingoFlow의 기존 로컬 설정에 저장되며 로그에 기록되지 않습니다.",
+    "Anahtar, LingoFlow’un mevcut yerel ayarlarında saklanır ve günlüklere yazılmaz.",
+  ],
+  onboarding_models_loaded: [
+    "模型清單已載入。",
+    "モデル一覧を読み込みました。",
+    "모델 목록을 불러왔습니다.",
+    "Model listesi yüklendi.",
+  ],
+  onboarding_connection_success: [
+    "連線成功，並已收到翻譯結果。",
+    "接続に成功し、翻訳結果が返されました。",
+    "연결에 성공했고 번역 결과를 받았습니다.",
+    "Bağlantı başarılı; çeviri yanıtı alındı.",
+  ],
+  onboarding_translation_success: [
+    "範例已翻譯。",
+    "例文を翻訳しました。",
+    "예문을 번역했습니다.",
+    "Örnek çevrildi.",
+  ],
+  onboarding_error_save: [
+    "無法儲存設定，請再試一次。",
+    "設定を保存できませんでした。もう一度お試しください。",
+    "설정을 저장할 수 없습니다. 다시 시도하세요.",
+    "Ayarlar kaydedilemedi. Lütfen tekrar deneyin.",
+  ],
+  onboarding_error_request: [
+    "要求失敗。請檢查端點、模型和金鑰。",
+    "リクエストに失敗しました。エンドポイント、モデル、キーを確認してください。",
+    "요청에 실패했습니다. 엔드포인트, 모델, 키를 확인하세요.",
+    "İstek başarısız oldu. Uç noktayı, modeli ve anahtarı kontrol edin.",
+  ],
+  onboarding_error_no_models: [
+    "沒有傳回任何模型。請檢查模型清單端點，或輸入模型名稱。",
+    "モデルが返されませんでした。モデル一覧のエンドポイントを確認するか、モデル名を入力してください。",
+    "반환된 모델이 없습니다. 모델 목록 엔드포인트를 확인하거나 모델 이름을 입력하세요.",
+    "Hiç model döndürülmedi. Model listesi uç noktasını kontrol edin veya model adını girin.",
+  ],
+  onboarding_error_required: [
+    "請輸入端點、模型，以及服務提供者要求時所需的 API 金鑰。",
+    "エンドポイント、モデル、プロバイダーで必要な場合は API キーを入力してください。",
+    "엔드포인트와 모델을 입력하고, 제공업체에서 필요한 경우 API 키도 입력하세요.",
+    "Uç noktayı ve modeli girin; sağlayıcı gerektiriyorsa API anahtarını da girin.",
+  ],
+  onboarding_back: ["返回", "戻る", "뒤로", "Geri"],
+  onboarding_next: ["繼續", "続行", "계속", "Devam et"],
+  onboarding_finish: ["開始閱讀", "読書を始める", "읽기 시작", "Okumaya başla"],
+};
+
+for (const [key, [zh_TW, ja, ko, tr]] of Object.entries(
+  ONBOARDING_OTHER_LOCALES
+)) {
+  Object.assign(INTERFACE_I18N[key], { zh_TW, ja, ko, tr });
+}

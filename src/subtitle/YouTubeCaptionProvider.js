@@ -68,6 +68,7 @@ export class YouTubeCaptionProvider {
   #aiChunkScheduler = null;
   // 当前字幕断句/分块处理的取消控制器，用于视频或字幕轨切换时中止旧流式请求
   #subtitleAbortController = null;
+  #summaryProcessingVersion = null;
 
   // 控制双语字幕渲染、显示和位置计算的管理器实例
   #managerInstance = null;
@@ -77,6 +78,7 @@ export class YouTubeCaptionProvider {
   #playerUi = null;
   // YouTube 底部控制条原生字幕激活状态的 DOM 监听器
   #ytSubtitleStateObserver = null;
+  #boundPageHideHandler = null;
 
   // 挂载在视频右侧/下方的双语字幕列表面板管理器实例
   #subtitleListManager = null;
@@ -148,6 +150,9 @@ export class YouTubeCaptionProvider {
    * @returns {void}
    */
   initialize() {
+    this.#boundPageHideHandler = this.#handlePageHide.bind(this);
+    window.addEventListener("pagehide", this.#boundPageHideHandler);
+
     window.addEventListener("message", (event) => {
       if (
         event.origin !== "https://www.youtube.com" ||
@@ -421,16 +426,16 @@ export class YouTubeCaptionProvider {
     this.#destroyManager();
     clearMsgHistory(this.#setting.apiSlug);
     this.#docInfo = getDocInfo();
-
-    await this.#enrichDocInfoWithAI(this.#flatEvents, processingVersion);
-    if (this.#isStaleProcessing(processingVersion)) return;
+    const flatEvents = this.#flatEvents;
+    const signal = this.#subtitleAbortController.signal;
 
     this.#processEvents({
       videoId,
-      flatEvents: this.#flatEvents,
+      flatEvents,
       fromLang: this.#fromLang,
       processingVersion,
-      signal: this.#subtitleAbortController.signal,
+      signal,
+      enrichContext: true,
     });
   }
 
@@ -621,15 +626,16 @@ export class YouTubeCaptionProvider {
         this.#playerUi.updateMenuProps();
         return;
       }
-      await this.#enrichDocInfoWithAI(flatEvents, processingVersion);
-      if (this.#isStaleProcessing(processingVersion)) return;
-
+      const signal = this.#subtitleAbortController.signal;
+      // Summary enrichment is independent of subtitle rendering. Later requests
+      // can use the updated docInfo without delaying the first subtitle chunk.
       this.#processEvents({
         videoId,
         flatEvents,
         fromLang,
         processingVersion,
-        signal: this.#subtitleAbortController.signal,
+        signal,
+        enrichContext: true,
       });
     } catch (error) {
       logger.warn("Youtube Provider: handle subtitle", error);
@@ -662,6 +668,7 @@ export class YouTubeCaptionProvider {
     fromLang,
     processingVersion,
     signal,
+    enrichContext = false,
   }) {
     try {
       const [subtitles, progressed, aiChunkScheduler] = await eventsToSubtitles(
@@ -685,6 +692,13 @@ export class YouTubeCaptionProvider {
             }),
           onAppendSubtitles: ({ subtitles, progressed }) => {
             this.#appendProcessedSubtitles(subtitles, progressed);
+            if (enrichContext) {
+              this.#startDocInfoEnrichment(
+                flatEvents,
+                processingVersion,
+                signal
+              );
+            }
           },
           getCurrentVideoId: () => this.#videoId,
           signal,
@@ -722,6 +736,9 @@ export class YouTubeCaptionProvider {
         progressed
       );
       this.#startManager();
+      if (enrichContext) {
+        this.#startDocInfoEnrichment(flatEvents, processingVersion, signal);
+      }
       this.#managerInstance?.repairChunkTranslations(managedSubtitles);
     } catch (error) {
       if (error?.name === "AbortError") return;
@@ -866,11 +883,11 @@ export class YouTubeCaptionProvider {
    * @param {number} processingVersion 当前异步生命周期版本号。
    * @returns {Promise<void>}
    */
-  async #enrichDocInfoWithAI(flatEvents, processingVersion) {
+  async #enrichDocInfoWithAI(flatEvents, processingVersion, signal) {
     const { aiContextSlug, transApis } = this.#setting;
 
     if (!aiContextSlug || aiContextSlug === "-") return;
-    if (this.#isStaleProcessing(processingVersion)) return;
+    if (signal?.aborted || this.#isStaleProcessing(processingVersion)) return;
 
     const contextApiSetting = transApis?.find(
       (api) => api.apiSlug === aiContextSlug
@@ -890,26 +907,41 @@ export class YouTubeCaptionProvider {
     const docInfo = this.#docInfo;
 
     try {
-      this.#playerUi.showNotification(this.#i18n("ai_context_analyzing"));
-
       const summary = await apiSummarizeContext({
         videoId,
         title: docInfo.title,
         description: this.#fullDescription || docInfo.description,
         transcript,
         apiSetting: contextApiSetting,
+        signal,
       });
 
       if (
         summary &&
         videoId === this.#videoId &&
+        docInfo === this.#docInfo &&
+        !signal?.aborted &&
         !this.#isStaleProcessing(processingVersion)
       ) {
         docInfo.summary = summary;
       }
     } catch (err) {
-      logger.info("Youtube Provider: AI context enrichment failed", err);
+      if (err?.name !== "AbortError" && !signal?.aborted) {
+        logger.info("Youtube Provider: AI context enrichment failed.");
+      }
     }
+  }
+
+  #startDocInfoEnrichment(flatEvents, processingVersion, signal) {
+    if (
+      this.#summaryProcessingVersion === processingVersion ||
+      signal?.aborted ||
+      this.#isStaleProcessing(processingVersion)
+    ) {
+      return;
+    }
+    this.#summaryProcessingVersion = processingVersion;
+    void this.#enrichDocInfoWithAI(flatEvents, processingVersion, signal);
   }
 
   /**
@@ -935,15 +967,28 @@ export class YouTubeCaptionProvider {
     this.#destroyManager();
     clearMsgHistory(this.#setting.apiSlug);
     this.#docInfo = getDocInfo();
-    await this.#enrichDocInfoWithAI(flatEvents, processingVersion);
-    if (this.#isStaleProcessing(processingVersion)) return;
+    const signal = this.#subtitleAbortController.signal;
     this.#processEvents({
       videoId,
       flatEvents,
       fromLang: this.#fromLang,
       processingVersion,
-      signal: this.#subtitleAbortController.signal,
+      signal,
+      enrichContext: true,
     });
+  }
+
+  #handlePageHide(event) {
+    if (event?.persisted) return;
+    this.#processingVersion += 1;
+    this.#subtitleAbortController?.abort();
+    this.#subtitleAbortController = null;
+    this.#aiChunkScheduler = null;
+    this.#destroyManager();
+    if (this.#boundPageHideHandler) {
+      window.removeEventListener("pagehide", this.#boundPageHideHandler);
+      this.#boundPageHideHandler = null;
+    }
   }
 
   /**

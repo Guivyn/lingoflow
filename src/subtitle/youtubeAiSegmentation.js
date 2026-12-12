@@ -2,6 +2,7 @@ import { logger } from "../libs/log.js";
 import { randomBetween, sleep } from "../libs/utils.js";
 import { resolveApiPromptSettings } from "../config/prompt.js";
 import { splitEventsIntoChunks } from "./youtubeSubtitleProcessing.js";
+import { MAX_SUBTITLE_LOOKAHEAD_SECONDS } from "./playbackWindow";
 
 /**
  * YouTube 字幕 AI 分段层。
@@ -223,6 +224,9 @@ export async function aiSegment({
           tailEvents.length
         );
       } catch (tailError) {
+        if (tailError?.name === "AbortError" || signal?.aborted) {
+          throw tailError;
+        }
         logger.info("Youtube Provider: ai tail retry", tailError);
       }
 
@@ -242,6 +246,9 @@ export async function aiSegment({
       );
     }
   } catch (err) {
+    if (err?.name === "AbortError" || signal?.aborted) {
+      throw err;
+    }
     logger.info("Youtube Provider: ai segmentation", err);
   }
 
@@ -429,6 +436,7 @@ export function createAiChunkScheduler({
   if (firstDoneIndex >= 0) states[firstDoneIndex] = "done";
 
   let active = false;
+  let activeTask = null;
   let latestWindow = null;
 
   /**
@@ -475,6 +483,16 @@ export function createAiChunkScheduler({
     );
   };
 
+  const isChunkInLatestWindow = (index) =>
+    Boolean(
+      latestWindow &&
+        isChunkInWindow(
+          chunks[index],
+          latestWindow.currentTimeMs,
+          latestWindow.endTimeMs
+        )
+    );
+
   /**
    * 处理单个 AI 断句 chunk，并把结果增量合并回 provider。
    * AI 失败时立即使用内置断句降级，保证当前窗口内仍有可显示/可下载的字幕。
@@ -483,13 +501,24 @@ export function createAiChunkScheduler({
    * @returns {Promise<void>}
    */
   const processChunk = async (index) => {
-    if (isStaleProcessing(processingVersion)) {
+    if (signal?.aborted || isStaleProcessing(processingVersion)) {
       logger.info("Youtube Provider: Skip stale chunk processing.");
       return;
     }
 
+    const chunkController = new AbortController();
+    const abortFromTrack = () => chunkController.abort();
+    signal?.addEventListener?.("abort", abortFromTrack, { once: true });
+    if (signal?.aborted) chunkController.abort();
+
     const chunkEvents = chunks[index];
     const chunkNum = index + 1;
+    const task = { index, controller: chunkController };
+    activeTask = task;
+    const cleanupTask = () => {
+      signal?.removeEventListener?.("abort", abortFromTrack);
+      if (activeTask === task) activeTask = null;
+    };
     states[index] = "processing";
     logger.debug(
       `Youtube Provider: Processing subtitle chunk ${chunkNum}/${chunks.length}: ${chunkEvents[0]?.start} --> ${
@@ -510,11 +539,13 @@ export function createAiChunkScheduler({
         docInfo,
         formatSubtitles,
         clearSegmentTranslation,
-        signal,
+        signal: chunkController.signal,
         setting,
         onSubtitleChunk: ({ subtitles }) => {
           if (
             !subtitles?.length ||
+            chunkController.signal.aborted ||
+            !isChunkInLatestWindow(index) ||
             videoId !== getCurrentVideoId() ||
             isStaleProcessing(processingVersion)
           ) {
@@ -528,7 +559,15 @@ export function createAiChunkScheduler({
           });
         },
       });
-      if (isStaleProcessing(processingVersion)) return;
+      if (
+        chunkController.signal.aborted ||
+        !isChunkInLatestWindow(index) ||
+        isStaleProcessing(processingVersion)
+      ) {
+        states[index] = "pending";
+        cleanupTask();
+        return;
+      }
 
       if (aiSubtitles?.length > 0) {
         subtitlesForThisChunk = aiSubtitles;
@@ -539,19 +578,32 @@ export function createAiChunkScheduler({
         subtitlesForThisChunk = formatSubtitles(chunkEvents, fromLang);
       }
     } catch (chunkError) {
+      if (
+        chunkController.signal.aborted ||
+        chunkError?.name === "AbortError" ||
+        signal?.aborted
+      ) {
+        states[index] = "pending";
+        cleanupTask();
+        return;
+      }
       states[index] = "failed";
       subtitlesForThisChunk = formatSubtitles(chunkEvents, fromLang);
     }
 
     if (
+      chunkController.signal.aborted ||
+      !isChunkInLatestWindow(index) ||
       videoId !== getCurrentVideoId() ||
       isStaleProcessing(processingVersion)
     ) {
+      states[index] = "pending";
       logger.info(
         "Youtube Provider: videoId changed or track replaced!",
         videoId,
         getCurrentVideoId()
       );
+      cleanupTask();
       return;
     }
 
@@ -572,6 +624,8 @@ export function createAiChunkScheduler({
     } else {
       logger.debug(`Youtube Provider: Chunk ${chunkNum} no subtitles.`);
     }
+
+    cleanupTask();
   };
 
   /**
@@ -604,10 +658,22 @@ export function createAiChunkScheduler({
      * @returns {Promise<void>} 当前窗口内已触发 chunk 的处理 Promise；生产路径可忽略，测试可等待。
      */
     scheduleUntil(currentTimeMs, preTrans = 90) {
+      const safeTimeMs = Number.isFinite(Number(currentTimeMs))
+        ? Math.max(0, Number(currentTimeMs))
+        : 0;
+      const safePreTrans = Number.isFinite(Number(preTrans))
+        ? Math.min(
+            MAX_SUBTITLE_LOOKAHEAD_SECONDS,
+            Math.max(0, Number(preTrans))
+          )
+        : 90;
       latestWindow = {
-        currentTimeMs,
-        endTimeMs: currentTimeMs + preTrans * 1000,
+        currentTimeMs: safeTimeMs,
+        endTimeMs: safeTimeMs + safePreTrans * 1000,
       };
+      if (activeTask && !isChunkInLatestWindow(activeTask.index)) {
+        activeTask.controller.abort();
+      }
       return pump();
     },
   };

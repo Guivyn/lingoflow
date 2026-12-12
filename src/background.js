@@ -28,6 +28,7 @@ import {
   MSG_CLEAR_CACHES,
   MSG_OPEN_SEPARATE_WINDOW,
   STOKEY_SEPARATE_WINDOW,
+  STOKEY_ONBOARDING,
   PORT_STREAM_FETCH,
   MSG_UPDATE_ICON,
   MSG_SHA256,
@@ -37,6 +38,7 @@ import {
   getSettingWithDefault,
   tryInitDefaultData,
   runDataMigration,
+  storage,
 } from "./libs/storage";
 import { fetchHandle, fetchStreamNative } from "./libs/fetch";
 import { createRequestRegistry } from "./libs/requestRegistry";
@@ -380,6 +382,15 @@ async function getUiLanguage() {
 browser.runtime.onInstalled.addListener(async (details) => {
   const uiLang = await getUiLanguage();
   await tryInitDefaultData(uiLang);
+  if (details?.reason === "install") {
+    const initialTargetLang =
+      uiLang === "zh_TW" ? "zh-TW" : uiLang === "zh" ? "zh-CN" : uiLang;
+    await storage.setObj(STOKEY_ONBOARDING, {
+      status: "pending",
+      step: 0,
+      initialTargetLang,
+    });
+  }
   if (details?.reason === "update") {
     await runDataMigration();
   }
@@ -388,6 +399,12 @@ browser.runtime.onInstalled.addListener(async (details) => {
 
   addContextMenus(contextMenuType);
   updateCspRules({ csplist, orilist });
+
+  if (details?.reason === "install") {
+    await browser.runtime.openOptionsPage().catch((error) => {
+      appLog("open first-install onboarding", error);
+    });
+  }
 });
 
 /**

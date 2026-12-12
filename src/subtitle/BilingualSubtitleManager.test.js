@@ -355,6 +355,11 @@ describe("BilingualSubtitleManager", () => {
 
   test("reports playback lookahead window for lazy AI segmentation", () => {
     const videoEl = createVideoElement();
+    Object.defineProperty(videoEl, "paused", { configurable: true, value: false });
+    Object.defineProperty(videoEl, "playbackRate", {
+      configurable: true,
+      value: 1,
+    });
     const onSubtitleTimeWindow = jest.fn();
     const manager = new BilingualSubtitleManager({
       videoEl,

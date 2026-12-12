@@ -86,16 +86,25 @@ async function* fetchStreamViaPort(input, init, opts) {
     }
   };
 
-  port.onMessage.addListener((message) => {
+  let settled = false;
+  const finish = (error) => {
+    if (settled) return;
+    settled = true;
+    if (error) asyncQueue.error(error);
+    else asyncQueue.finish();
+  };
+
+  const handleMessage = (message) => {
+    if (settled) return;
     switch (message.type) {
       case "delta":
         asyncQueue.push(message.data);
         break;
       case "done":
-        asyncQueue.finish();
+        finish();
         break;
       case "error":
-        asyncQueue.error(
+        finish(
           message.details
             ? restoreRequestError(message.details)
             : new Error(message.error)
@@ -104,19 +113,23 @@ async function* fetchStreamViaPort(input, init, opts) {
       default:
         break;
     }
-  });
+  };
 
-  port.onDisconnect.addListener(() => {
+  const handleDisconnect = () => {
+    if (settled) return;
     const lastError = browser.runtime.lastError;
-    if (lastError) {
-      asyncQueue.error(new Error(lastError.message || "Port disconnected"));
-    }
-  });
+    finish(
+      new Error(
+        lastError?.message || "Background stream port disconnected unexpectedly"
+      )
+    );
+  };
+
+  port.onMessage.addListener(handleMessage);
+  port.onDisconnect.addListener(handleDisconnect);
 
   const abortBySignal = () => {
-    asyncQueue.error(
-      new DOMException("The operation was aborted.", "AbortError")
-    );
+    finish(new DOMException("The operation was aborted.", "AbortError"));
     disconnectPort();
   };
 
@@ -128,17 +141,23 @@ async function* fetchStreamViaPort(input, init, opts) {
   }
 
   if (!alreadyAborted) {
-    port.postMessage({
-      action: "start",
-      // AbortSignal 不能可靠穿过 Port 结构化克隆，background 端会为本次连接重新创建控制器。
-      args: { input, init, opts: serializableOpts },
-    });
+    try {
+      port.postMessage({
+        action: "start",
+        // AbortSignal 不能可靠穿过 Port 结构化克隆，background 端会为本次连接重新创建控制器。
+        args: { input, init, opts: serializableOpts },
+      });
+    } catch (error) {
+      finish(error);
+    }
   }
 
   try {
     yield* asyncQueue.iterate();
   } finally {
     signal?.removeEventListener?.("abort", abortBySignal);
+    port.onMessage.removeListener?.(handleMessage);
+    port.onDisconnect.removeListener?.(handleDisconnect);
     // 前台停止消费流时断开 Port，background 会据此 abort 底层 fetch，避免请求继续空跑。
     disconnectPort();
   }

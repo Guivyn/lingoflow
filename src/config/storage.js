@@ -10,6 +10,7 @@ const STORAGE_NAMESPACE_VERSION = 1;
 
 // --- 浏览器本地存储 (chrome.storage 或 localStorage) 的键名 ---
 export const STOKEY_SETTING = `${APP_NAME}_setting_v${STORAGE_NAMESPACE_VERSION}`; // 当前存储版本全局配置缓存键名
+export const STOKEY_ONBOARDING = `${APP_NAME}_onboarding`; // 首次安装引导状态；与运行配置分开存储
 export const STOKEY_SETTING_BACKUP_V1_BEFORE_V2 = `${STOKEY_SETTING}_backup_v1_before_v2`; // settings v1 升级 v2 前的完整备份
 export const STOKEY_RULES = `${APP_NAME}_rules_v${STORAGE_NAMESPACE_VERSION}`; // 当前存储版本网页规则缓存键名
 export const STOKEY_RULES_MATHJAX_MIGRATED = `${APP_NAME}_rules_mathjax_v1_migrated`;

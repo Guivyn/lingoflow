@@ -193,6 +193,10 @@ export default function Navigator(props) {
       ))}
       <Box sx={{ mt: "auto", pt: 3, pb: 2 }}>
         <LinkItem
+          label={i18n("onboarding_start", "快速开始")}
+          url="/onboarding"
+        />
+        <LinkItem
           label={i18n("about_lingoflow", "关于 LingoFlow")}
           url="/about"
         />

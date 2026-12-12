@@ -39,6 +39,8 @@ Choose your languages and provider, then switch between bilingual and translatio
 2. Open <code>chrome://extensions</code>, enable **Developer mode**, and choose **Load unpacked**.
 3. Select the extracted directory. Open a foreign-language page and click the extension icon, or press <code>Alt+S</code>.
 
+On first install, LingoFlow opens **Quick start** to set the source and target languages. AI service setup is optional. Requests are sent only when you click **Load models**, **Test connection**, or translate the example. You can use the extension after completing or skipping the guide, and reopen it from the Options sidebar. Existing installations are not forced into onboarding after an update.
+
 The default configuration uses Microsoft's built-in endpoint. Other providers may require an API key or endpoint. To update an existing installation, replace the files in its original directory and reload that extension entry.
 
 ## Reliability and compatibility
@@ -75,7 +77,7 @@ The active global bindings are shown in `chrome://extensions/shortcuts`. Page-le
 ## Development
 
 <!-- release-standard:start -->
-**v2.0.4** · Node.js **22** · pnpm **11.18.0**
+**v2.1.0** · Node.js **22** · pnpm **11.18.0**
 <!-- release-standard:end -->
 
 The toolchain is defined by [`.nvmrc`](.nvmrc) and [`.pnpm-version`](.pnpm-version); the version block is generated from the release standard. See the [release standard](docs/release-standard.md).

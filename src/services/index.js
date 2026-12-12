@@ -503,7 +503,12 @@ export const apiSummarizeContext = async ({
   description,
   transcript,
   apiSetting,
+  signal,
 }) => {
+  if (signal?.aborted) {
+    throw new DOMException("The operation was aborted.", "AbortError");
+  }
+
   const cacheOpts = {
     apiSlug: apiSetting.apiSlug,
     videoId,
@@ -519,6 +524,9 @@ export const apiSummarizeContext = async ({
 
   // 1. 读取总结摘要缓存，避免每次打开同一视频重复对长文本请求总结
   const cache = await getHttpCachePolyfill(cacheInput);
+  if (signal?.aborted) {
+    throw new DOMException("The operation was aborted.", "AbortError");
+  }
   if (cache) {
     return cache;
   }
@@ -529,11 +537,16 @@ export const apiSummarizeContext = async ({
     description,
     transcript,
     apiSetting,
+    signal,
   });
 
-  if (summary) {
+  if (summary && !signal?.aborted) {
     putHttpCachePolyfill(cacheInput, null, summary);
     return summary;
+  }
+
+  if (signal?.aborted) {
+    throw new DOMException("The operation was aborted.", "AbortError");
   }
 
   return "";

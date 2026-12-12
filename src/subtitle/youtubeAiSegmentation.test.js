@@ -415,6 +415,46 @@ describe("createAiChunkScheduler", () => {
     expect(apiSubtitle.mock.calls[0][0].events).toEqual(chunks[2]);
   });
 
+  test("aborts an in-flight chunk after a seek leaves its window", async () => {
+    let markStarted;
+    const started = new Promise((resolve) => {
+      markStarted = resolve;
+    });
+    const apiSubtitle = jest.fn(({ events, signal }) => {
+      if (events[0]?.start === chunks[1][0].start) {
+        markStarted();
+        return new Promise((resolve, reject) => {
+          signal.addEventListener(
+            "abort",
+            () => reject(new DOMException("aborted", "AbortError")),
+            { once: true }
+          );
+        });
+      }
+      return Promise.resolve([
+        {
+          start: events[0].start,
+          end: events[events.length - 1].end,
+          text: events.map((event) => event.text).join(" "),
+          translation: "translated",
+        },
+      ]);
+    });
+    const { scheduler, onAppendSubtitles } = createScheduler({ apiSubtitle });
+
+    const firstWindow = scheduler.scheduleUntil(10000, 5);
+    await started;
+    await scheduler.scheduleUntil(120000, 5);
+    await firstWindow;
+
+    expect(apiSubtitle).toHaveBeenCalledTimes(2);
+    expect(apiSubtitle.mock.calls[0][0].signal.aborted).toBe(true);
+    expect(apiSubtitle.mock.calls[1][0].events).toEqual(chunks[2]);
+    expect(
+      onAppendSubtitles.mock.calls.map(([call]) => call.subtitles[0].start)
+    ).toEqual([120000]);
+  });
+
   test("does not request the same chunk more than once", async () => {
     const { scheduler, apiSubtitle } = createScheduler();
 

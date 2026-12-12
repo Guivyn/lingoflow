@@ -5,6 +5,7 @@ import { apiTranslate } from "../services";
 import { resolveApiPromptSettings } from "../config/prompt.js";
 import { trustedTypesHelper } from "../libs/trustedTypes.js";
 import { isSubtitleModeEnabled } from "./modes.js";
+import { getSubtitleLookaheadSeconds } from "./playbackWindow";
 import {
   addWordHoverStyles,
   WordTooltipController,
@@ -42,6 +43,7 @@ export class BilingualSubtitleManager {
   #hoverTarget = null;
   #playerControlBarObserver = null; // 监听播放器底部控制条显隐突变的 MutationObserver
   #syncPaperBottomAfterDrag = null; // 拖拽结束后按当前控制条状态修正字幕位置
+  #requestLatencyMs = 0; // 最近字幕翻译请求耗时的平滑估计
 
   /**
    * @param {object} options
@@ -68,6 +70,7 @@ export class BilingualSubtitleManager {
     this.onTimeUpdate = this.onTimeUpdate.bind(this);
     this.onSeeking = this.onSeeking.bind(this);
     this.onSeek = this.onSeek.bind(this);
+    this.onPlaybackWindowChange = this.onPlaybackWindowChange.bind(this);
 
     // 对预翻译机制进行节流控制，以 (setting.throttleTrans 缺省 30秒) 为步长触发，防止频繁向服务端发送翻译请求
     this.#throttledTriggerTranslations = throttle(
@@ -400,6 +403,9 @@ export class BilingualSubtitleManager {
     this.#videoEl.addEventListener("timeupdate", this.onTimeUpdate);
     this.#videoEl.addEventListener("seeking", this.onSeeking);
     this.#videoEl.addEventListener("seeked", this.onSeek);
+    this.#videoEl.addEventListener("ratechange", this.onPlaybackWindowChange);
+    this.#videoEl.addEventListener("play", this.onPlaybackWindowChange);
+    this.#videoEl.addEventListener("pause", this.onPlaybackWindowChange);
   }
 
   /**
@@ -409,6 +415,12 @@ export class BilingualSubtitleManager {
     this.#videoEl.removeEventListener("timeupdate", this.onTimeUpdate);
     this.#videoEl.removeEventListener("seeking", this.onSeeking);
     this.#videoEl.removeEventListener("seeked", this.onSeek);
+    this.#videoEl.removeEventListener(
+      "ratechange",
+      this.onPlaybackWindowChange
+    );
+    this.#videoEl.removeEventListener("play", this.onPlaybackWindowChange);
+    this.#videoEl.removeEventListener("pause", this.onPlaybackWindowChange);
   }
 
   /**
@@ -416,6 +428,10 @@ export class BilingualSubtitleManager {
    */
   onTimeUpdate() {
     this.#syncToCurrentTime();
+  }
+
+  onPlaybackWindowChange() {
+    this.#syncToCurrentTime({ forceTriggerTranslations: true });
   }
 
   /**
@@ -468,6 +484,12 @@ export class BilingualSubtitleManager {
   } = {}) {
     const currentTimeMs = this.#videoEl.currentTime * 1000;
     const subtitleIndex = this.#findSubtitleIndexForTime(currentTimeMs);
+    const preTrans = getSubtitleLookaheadSeconds({
+      preTrans: this.#setting.preTrans ?? 90,
+      playbackRate: this.#videoEl.playbackRate,
+      isPaused: this.#videoEl.paused,
+      requestLatencyMs: this.#requestLatencyMs,
+    });
 
     // 如果强制重绘，或者是当前计算出的字幕索引与窗口上展示的字幕行不匹配，执行重画 DOM
     if (forceRender || subtitleIndex !== this.#currentSubtitleIndex) {
@@ -483,7 +505,7 @@ export class BilingualSubtitleManager {
       // 这里跟随预翻译触发路径，避免 seeking 过程中产生无效的 AI 断句请求。
       this.#setting.onSubtitleTimeWindow?.({
         currentTimeMs,
-        preTrans: this.#setting.preTrans ?? 90,
+        preTrans,
       });
 
       if (forceTriggerTranslations) {
@@ -628,7 +650,12 @@ export class BilingualSubtitleManager {
    * @param {number} currentTimeMs - 当前视频播放毫秒
    */
   #triggerTranslations(currentTimeMs) {
-    const { preTrans = 90 } = this.#setting;
+    const preTrans = getSubtitleLookaheadSeconds({
+      preTrans: this.#setting.preTrans ?? 90,
+      playbackRate: this.#videoEl.playbackRate,
+      isPaused: this.#videoEl.paused,
+      requestLatencyMs: this.#requestLatencyMs,
+    });
     const endTimeMs = currentTimeMs + preTrans * 1000;
     const subs = this.#formattedSubtitles;
 
@@ -680,6 +707,7 @@ export class BilingualSubtitleManager {
     if (signal?.aborted) return;
     const requestToken = Symbol("subtitle-translation");
     this.#translationRequestTokens.set(subtitle, requestToken);
+    const requestStartedAt = Date.now();
     const isCurrentRequest = () =>
       sessionId === this.#translationSessionId &&
       this.#translationRequestTokens.get(subtitle) === requestToken;
@@ -762,6 +790,12 @@ export class BilingualSubtitleManager {
     } finally {
       if (this.#translationRequestTokens.get(subtitle) !== requestToken) {
         return;
+      }
+      if (!signal?.aborted) {
+        const durationMs = Date.now() - requestStartedAt;
+        this.#requestLatencyMs = this.#requestLatencyMs
+          ? this.#requestLatencyMs * 0.75 + durationMs * 0.25
+          : durationMs;
       }
       subtitle.isTranslating = false;
 

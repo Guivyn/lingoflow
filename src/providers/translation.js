@@ -1045,7 +1045,12 @@ export const handleSummarize = async ({
   description,
   transcript,
   apiSetting,
+  signal,
 }) => {
+  if (signal?.aborted) {
+    throw new DOMException("The operation was aborted.", "AbortError");
+  }
+
   const { apiType, apiSlug, fetchInterval, fetchLimit, httpTimeout } =
     apiSetting;
 
@@ -1078,6 +1083,7 @@ export const handleSummarize = async ({
     fetchLimit,
     httpTimeout,
     poolKey: apiSlug,
+    signal,
   });
 
   if (!res) return "";

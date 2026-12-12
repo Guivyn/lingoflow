@@ -237,56 +237,63 @@ try {
     30000
   );
 
-  const serviceWorkers = await waitFor(async () => {
-    const targetsResponse = await fetch(`${debugPort.base}/json/list`);
-    const targets = await targetsResponse.json();
-    const workers = targets.filter(
-      (target) =>
-        target.type === "service_worker" &&
-        target.url.endsWith("/background.js")
-    );
-    return workers.length ? workers : undefined;
-  }, "extension service worker");
-
   browserSession = await connectCdp(debugPort.version.webSocketDebuggerUrl);
   let serviceWorker;
   let extensionInfo;
-  const inspectedWorkers = [];
-  for (const candidateWorker of serviceWorkers) {
-    const candidateSession = await connectCdp(
-      candidateWorker.webSocketDebuggerUrl
+  const inspectedWorkers = new Map();
+  try {
+    const match = await waitFor(
+      async () => {
+        const targetsResponse = await fetch(`${debugPort.base}/json/list`);
+        const targets = await targetsResponse.json();
+        const workers = targets.filter(
+          (target) =>
+            target.type === "service_worker" &&
+            target.url.endsWith("/background.js")
+        );
+
+        for (const candidateWorker of workers) {
+          const candidateSession = await connectCdp(
+            candidateWorker.webSocketDebuggerUrl
+          );
+          try {
+            await candidateSession.send("Runtime.enable");
+            const candidateInfo = await candidateSession.evaluate(`(() => {
+            const manifest = chrome.runtime.getManifest();
+            return {
+              id: chrome.runtime.id,
+              name: manifest.name,
+              version: manifest.version,
+              optionsPage: manifest.options_ui?.page || "",
+              homepageUrl: manifest.homepage_url || "",
+            };
+          })()`);
+            inspectedWorkers.set(candidateWorker.url, candidateInfo);
+            if (
+              candidateInfo.optionsPage === "options.html" &&
+              candidateInfo.homepageUrl ===
+                "https://github.com/Guivyn/lingoflow"
+            ) {
+              return { candidateWorker, candidateSession, candidateInfo };
+            }
+            candidateSession.close();
+          } catch {
+            candidateSession.close();
+          }
+        }
+        return undefined;
+      },
+      "LingoFlow service worker",
+      20000
     );
-    try {
-      await candidateSession.send("Runtime.enable");
-      const candidateInfo = await candidateSession.evaluate(`(() => {
-        const manifest = chrome.runtime.getManifest();
-        return {
-          id: chrome.runtime.id,
-          name: manifest.name,
-          version: manifest.version,
-          optionsPage: manifest.options_ui?.page || "",
-          homepageUrl: manifest.homepage_url || "",
-        };
-      })()`);
-      inspectedWorkers.push(candidateInfo);
-      if (
-        candidateInfo.optionsPage === "options.html" &&
-        candidateInfo.homepageUrl === "https://github.com/Guivyn/lingoflow"
-      ) {
-        serviceWorker = candidateWorker;
-        backgroundSession = candidateSession;
-        extensionInfo = candidateInfo;
-        break;
-      }
-      candidateSession.close();
-    } catch {
-      candidateSession.close();
-    }
+    serviceWorker = match.candidateWorker;
+    backgroundSession = match.candidateSession;
+    extensionInfo = match.candidateInfo;
+  } catch (error) {
+    throw new Error(
+      `${error.message}. Inspected: ${JSON.stringify([...inspectedWorkers.values()])}. Chrome stderr: ${chromeStderr}`
+    );
   }
-  assert(
-    serviceWorker && backgroundSession && extensionInfo,
-    `LingoFlow service worker was not found. Inspected: ${JSON.stringify(inspectedWorkers)}`
-  );
   const extensionId = extensionInfo.id;
   assert.equal(
     extensionInfo.version,
@@ -306,8 +313,6 @@ try {
   extensionSession = await connectCdp(optionsTarget.webSocketDebuggerUrl);
   await extensionSession.send("Page.enable");
   await extensionSession.send("Runtime.enable");
-
-  await extensionSession.evaluate("location.hash = '#/rules'");
   try {
     await waitFor(
       () =>
@@ -322,12 +327,123 @@ try {
     );
     throw new Error(`${error.message}; page state=${state}`);
   }
+
+  await waitFor(
+    () => extensionSession.evaluate("location.hash === '#/onboarding'"),
+    "first-install onboarding route"
+  );
+  const clickButton = async (labels, description) => {
+    const clicked = await extensionSession.evaluate(`(() => {
+      const labels = ${JSON.stringify(labels)};
+      const button = [...document.querySelectorAll("button")].find((item) =>
+        labels.includes(item.textContent.trim())
+      );
+      if (!button) return false;
+      button.click();
+      return true;
+    })()`);
+    assert(clicked, `Could not click ${description}`);
+  };
+  await clickButton(
+    [
+      "Skip onboarding",
+      "跳过引导",
+      "略過設定流程",
+      "オンボーディングをスキップ",
+      "온보딩 건너뛰기",
+      "Başlangıç ayarlarını atla",
+    ],
+    "skip onboarding"
+  );
+  await waitFor(
+    () => extensionSession.evaluate("location.hash === '#/'"),
+    "normal Options route after skipping onboarding"
+  );
   await waitFor(
     () =>
       extensionSession.evaluate(
-        "!!document.querySelector('a[href=\"#/providers\"]')"
+        "!!document.querySelector('a[href=\"#/onboarding\"]') && !!document.querySelector('a[href=\"#/providers\"]')"
       ),
     "Options navigation links"
+  );
+
+  await extensionSession.evaluate(
+    "document.querySelector('a[href=\"#/onboarding\"]').click()"
+  );
+  await waitFor(
+    () => extensionSession.evaluate("location.hash === '#/onboarding'"),
+    "reopened onboarding route"
+  );
+  await clickButton(
+    ["Continue", "继续", "繼續", "続行", "계속", "Devam et"],
+    "continue to provider step"
+  );
+  await waitFor(
+    () =>
+      extensionSession.evaluate(
+        `!![...document.querySelectorAll("button")].find((item) => ${JSON.stringify(
+          [
+            "Skip for now",
+            "暂时跳过",
+            "暫時略過",
+            "今はスキップ",
+            "지금 건너뛰기",
+            "Şimdilik atla",
+          ]
+        )}.includes(item.textContent.trim()))`
+      ),
+    "optional provider step"
+  );
+  await clickButton(
+    [
+      "Skip for now",
+      "暂时跳过",
+      "暫時略過",
+      "今はスキップ",
+      "지금 건너뛰기",
+      "Şimdilik atla",
+    ],
+    "skip optional provider setup"
+  );
+  await waitFor(
+    () =>
+      extensionSession.evaluate(
+        `document.body.innerText.includes("Small habits make it easier to return to a book each day.") && document.body.innerText.includes("微小的習慣能讓我們更容易每天重新翻開一本書。") || document.body.innerText.includes("微小的习惯能让我们更容易每天重新翻开一本书。")`
+      ),
+    "static bilingual onboarding preview"
+  );
+  await clickButton(
+    [
+      "Start reading",
+      "开始使用",
+      "開始閱讀",
+      "読書を始める",
+      "읽기 시작",
+      "Okumaya başla",
+    ],
+    "finish onboarding"
+  );
+  await waitFor(
+    () => extensionSession.evaluate("location.hash === '#/'"),
+    "normal Options route after onboarding completion"
+  );
+  const onboardingKey = await extensionSession.evaluate(`(async () =>
+    Object.keys(await chrome.storage.local.get(null)).find((key) => key.toLowerCase().endsWith("_onboarding")) || null
+  )()`);
+  assert(onboardingKey, "Onboarding status key was not saved");
+  const onboardingState = await extensionSession.evaluate(`(async () => {
+    const value = (await chrome.storage.local.get(${JSON.stringify(onboardingKey)}))[${JSON.stringify(onboardingKey)}];
+    return typeof value === "string" ? JSON.parse(value) : value;
+  })()`);
+  assert.equal(onboardingState?.status, "complete");
+
+  await extensionSession.evaluate(
+    `chrome.storage.local.remove(${JSON.stringify(onboardingKey)}).then(() => { location.hash = '#/rules'; return true; })`
+  );
+  await extensionSession.send("Page.reload", { ignoreCache: true });
+  await waitFor(
+    () => extensionSession.evaluate("location.hash === '#/rules'"),
+    "existing-install Options route without onboarding state"
   );
   const initialRoute = await extensionSession.evaluate("location.hash");
   const initialMainText = await extensionSession.evaluate(
@@ -335,6 +451,9 @@ try {
   );
   assert.equal(initialRoute, "#/rules", "Options did not open the rules route");
   assert(initialMainText.trim(), "Rules route did not render its main content");
+  console.log(
+    "Onboarding smoke passed: first-install route, skip, optional service, static preview, completion, and existing-install route."
+  );
   await extensionSession.evaluate(
     `window.__initialMainText = ${JSON.stringify(initialMainText)}`
   );
