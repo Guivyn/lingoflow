@@ -24,6 +24,7 @@ All listed permissions and host access are present in the current manifest and h
 - **Page address:** The current address is read locally to match site rules and the blacklist. Standard provider requests do not automatically include the full page URL.
 - **Selection and captions:** Selected text and supported YouTube caption text are sent to the configured translation or dictionary provider when the user enables that feature.
 - **Provider settings and API keys:** Stored in local extension storage and sent to their configured endpoint with the corresponding request. LingoFlow does not claim additional encryption for locally stored keys.
+- **Built-in Google2 route:** Includes a publicly distributed upstream client key in the packaged extension and sends it to Google's translation endpoint with requests. This is not a user's personal API credential; the upstream project's public integration documentation describes the route and key.
 - **Translation cache:** Browser `CacheStorage` keeps translation responses and metadata. The default expiry is seven days with a 2,000-entry cap. The user can clear it or change the limits in Options.
 - **Network recipients:** The selected built-in provider, dictionary/suggestion service, or user-configured endpoint receives the request needed for its feature. Each provider controls its own retention and processing.
 - **Project telemetry:** The extension does not include a LingoFlow account system, analytics, advertising, or telemetry and does not send page content to a LingoFlow-hosted translation backend.

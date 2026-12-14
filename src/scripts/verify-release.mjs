@@ -24,11 +24,13 @@ const edgeArchive = await readFile(path.join(root, "build/edge.zip"));
 const sha = (data) => createHash("sha256").update(data).digest("hex");
 const credentialPatterns = [
   ["OpenAI or Anthropic API key", /\bsk-(?:proj-|ant-api\d{2}-)?[A-Za-z0-9_-]{32,}\b/],
-  ["Google API key", /\bAIza[0-9A-Za-z_-]{35}\b/],
   ["AWS access key", /\bAKIA[0-9A-Z]{16}\b/],
   ["GitHub token", /\b(?:gh[pousr]_[A-Za-z0-9_]{30,}|github_pat_[A-Za-z0-9_]{30,})\b/],
   ["Slack token", /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/],
 ];
+// The Google2 adapter packages this upstream public client key as provider configuration.
+const upstreamGoogleClientKeyHash =
+  "807d71110d3f08944575f529b82646799d37c820263bb2bcac019375d1e9659d";
 function assertNoSensitiveReleaseContent(entries, label) {
   for (const [name, data] of entries) {
     assert(
@@ -39,6 +41,15 @@ function assertNoSensitiveReleaseContent(entries, label) {
     const text = data.toString("utf8");
     for (const [credential, pattern] of credentialPatterns)
       assert(!pattern.test(text), `${label} may contain a ${credential}: ${name}`);
+    for (const match of text.matchAll(/\bAIza[0-9A-Za-z_-]{35}\b/g)) {
+      const isKnownUpstreamKey =
+        sha(Buffer.from(match[0], "utf8")) === upstreamGoogleClientKeyHash &&
+        ["background.js", "src/config/api.js"].includes(name);
+      assert(
+        isKnownUpstreamKey,
+        `${label} may contain an unrecognized Google API key: ${name}`
+      );
+    }
   }
 }
 const files = new Map();
