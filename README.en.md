@@ -26,6 +26,12 @@ Choose your languages and provider, then switch between bilingual and translatio
   </p>
 </details>
 
+## Interface preview
+
+![LingoFlow interface preview cycling through page styles, selection lookup, captions, onboarding, and provider settings; translation text is prepared sample content](assets/store/product-preview.gif)
+
+This GIF cycles through real interface screenshots. Its translations are prepared samples, not a live Provider recording.
+
 ## Start with a page in another language
 
 - **Read whole pages.** Visible content takes priority; streaming providers display translations progressively while keeping the original text available.
