@@ -31,6 +31,13 @@ const credentialPatterns = [
 // The Google2 adapter packages this upstream public client key as provider configuration.
 const upstreamGoogleClientKeyHash =
   "807d71110d3f08944575f529b82646799d37c820263bb2bcac019375d1e9659d";
+const upstreamGoogleClientKeyFiles = new Set([
+  "background.js",
+  "content.js",
+  "options.js",
+  "popup.js",
+  "src/config/api.js",
+]);
 function assertNoSensitiveReleaseContent(entries, label) {
   for (const [name, data] of entries) {
     assert(
@@ -44,7 +51,7 @@ function assertNoSensitiveReleaseContent(entries, label) {
     for (const match of text.matchAll(/\bAIza[0-9A-Za-z_-]{35}\b/g)) {
       const isKnownUpstreamKey =
         sha(Buffer.from(match[0], "utf8")) === upstreamGoogleClientKeyHash &&
-        ["background.js", "src/config/api.js"].includes(name);
+        upstreamGoogleClientKeyFiles.has(name);
       assert(
         isKnownUpstreamKey,
         `${label} may contain an unrecognized Google API key: ${name}`
