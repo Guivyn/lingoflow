@@ -27,7 +27,7 @@ const REQUIRED_SOURCE_FILES = [
   "README.md",
   "package.json",
   "pnpm-lock.yaml",
-  "docs/gpl-source-provision_v1.md",
+  "docs/gpl-source-provision.md",
   "src/libs/translator.js",
   "src/libs/dnrRules.js",
   "src/libs/dnrRules.test.js",
@@ -39,7 +39,7 @@ const REQUIRED_SOURCE_FILES = [
   "src/scripts/chrome-smoke.mjs",
   "src/scripts/release-preflight.mjs",
   "src/scripts/verify-release.mjs",
-  "docs/release-process_v1.md",
+  "docs/release-standard.md",
 ];
 
 if (process.platform === "win32") {
@@ -54,7 +54,7 @@ function isExcluded(file) {
     return true;
   }
 
-  return /^\.env(?:\.(?!example$).*)?$/.test(normalized);
+  return /(^|\/)\.env(?:\.(?!example$).*)?$/.test(normalized);
 }
 
 export async function packageSource({ targetDir }) {
@@ -128,7 +128,7 @@ export async function packageSource({ targetDir }) {
     "Corresponding Source archive: corresponding-source.zip",
     `Corresponding Source SHA-256: ${sourceHash}`,
     "The archive contains the project source, tests, build scripts, public assets, package manifest, lockfile, and license from the build working tree.",
-    "Build instructions: corresponding-source/docs/gpl-source-provision_v1.md",
+    "Build instructions: corresponding-source/docs/gpl-source-provision.md",
     "Public repository: https://github.com/Guivyn/lingoflow",
     `Build toolchain: Node.js ${nodeVersion}, pnpm ${pnpmVersion}`,
     "",

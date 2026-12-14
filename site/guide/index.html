@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Install, configure and use LingoFlow for bilingual webpages, selected text and YouTube subtitles." />
+    <title>Getting started · LingoFlow</title>
+    <link rel="icon" href="../media/logo128.png" />
+    <link rel="stylesheet" href="../site.css" />
+    <script src="../site.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../"><img src="../media/logo128.png" width="36" height="36" alt="" /><span>LingoFlow <span class="brand-cn">灵语</span></span></a>
+      <nav class="page-nav"><a href="../"><span class="copy-zh">产品首页</span><span class="copy-en">Home</span></a><a href="../demo/"><span class="copy-zh">在线体验</span><span class="copy-en">Demo</span></a></nav>
+      <div class="header-actions"><button class="quiet-button" type="button" data-language-toggle aria-label="Switch language">EN</button></div>
+    </header>
+    <main class="page-main">
+      <section class="page-intro section-wrap">
+        <p class="eyebrow"><span class="copy-zh">安装与使用</span><span class="copy-en">Install and use</span></p>
+        <h1><span class="copy-zh">从一页外文开始。</span><span class="copy-en">Start with a page in another language.</span></h1>
+        <p><span class="copy-zh">LingoFlow 不要求注册账号。你可以跳过 AI 服务设置，稍后再配置。</span><span class="copy-en">LingoFlow does not require an account. You can skip AI provider setup and return to it later.</span></p>
+      </section>
+      <article class="content-column">
+        <h2><span class="copy-zh">1. 安装扩展</span><span class="copy-en">1. Install the extension</span></h2>
+        <ol>
+          <li><span class="copy-zh">从 <a href="https://github.com/Guivyn/lingoflow/releases/latest">GitHub Releases</a> 下载最新已发布版本的 ZIP 并解压。</span><span class="copy-en">Download the latest published ZIP from <a href="https://github.com/Guivyn/lingoflow/releases/latest">GitHub Releases</a> and unzip it.</span></li>
+          <li><span class="copy-zh">Chrome：打开 <code>chrome://extensions</code>；Edge：打开 <code>edge://extensions</code>。启用开发者模式并选择“加载已解压的扩展程序”。</span><span class="copy-en">Open <code>chrome://extensions</code> in Chrome or <code>edge://extensions</code> in Edge. Turn on Developer mode and choose “Load unpacked”.</span></li>
+          <li><span class="copy-zh">选择解压后的扩展目录。首次安装会打开快速开始页面。</span><span class="copy-en">Select the extracted extension directory. Quick start opens on first installation.</span></li>
+        </ol>
+        <div class="notice"><span class="copy-zh">商店版本上架后，本页会提供商店安装入口。目前请通过 GitHub Releases 安装。</span><span class="copy-en">Store installation links will be added after the listings are published. For now, install from GitHub Releases.</span></div>
+
+        <h2><span class="copy-zh">2. 完成首次引导</span><span class="copy-en">2. Finish Quick start</span></h2>
+        <p><span class="copy-zh">先选择原文和目标语言。AI 服务可暂时跳过；静态双语示例无需连接服务。只有你点击读取模型、测试连接或试译示例时，才会发出对应请求。完成后可在设置页的“快速开始”重新打开引导。</span><span class="copy-en">Choose your source and target languages. AI provider setup is optional, and the static bilingual example needs no provider. Model-list, connection-test, and sample-translation requests are sent only when you select those actions. Reopen the guide from Quick start in Options.</span></p>
+
+        <h2><span class="copy-zh">3. 配置翻译服务</span><span class="copy-en">3. Configure a provider</span></h2>
+        <p><span class="copy-zh">打开设置中的“翻译服务”，启用支持的内置服务或添加兼容的自定义 AI Endpoint。需要密钥的服务应由你自行提供 API Key；扩展把它保存在当前浏览器的本地扩展存储中，并随请求发送到对应 Endpoint。</span><span class="copy-en">Open Translation providers in Options to enable a built-in provider or add a compatible custom AI endpoint. Provide your own API key when required. The extension stores it in the current browser's local extension storage and sends it to the configured endpoint with requests.</span></p>
+        <p><span class="copy-zh">Provider 可能按用量收费，也有各自的数据处理与保留规则。请先核对服务商的条款和账单设置。不要把 API Key 提交到 GitHub Issue。</span><span class="copy-en">Providers may charge by usage and have their own data handling and retention practices. Review the provider's terms and billing settings. Do not post API keys in GitHub Issues.</span></p>
+
+        <h2><span class="copy-zh">4. 翻译网页</span><span class="copy-en">4. Translate a webpage</span></h2>
+        <p><span class="copy-zh">打开一篇外文网页，点击扩展图标并开启“翻译此页”，或使用默认快捷键 <code>Alt+S</code>。原文与译文默认并列显示。再次触发可停止翻译；扩展遵循页面规则和文本扫描设置。</span><span class="copy-en">Open a webpage, click the extension icon, and enable Translate this page, or use the default <code>Alt+S</code> shortcut. The original and translation are shown together by default. Toggle again to stop. Site rules and scanning settings affect what is translated.</span></p>
+
+        <h2><span class="copy-zh">5. 使用划词翻译</span><span class="copy-en">5. Translate selected text</span></h2>
+        <p><span class="copy-zh">在页面中选中单词或句子，使用出现的翻译按钮或设置的划词快捷方式打开面板。词典、联想和 AI 词典取决于启用的服务。</span><span class="copy-en">Select a word or sentence and use the translation button or configured shortcut to open the panel. Dictionary, suggestions, and AI dictionary results depend on enabled services.</span></p>
+
+        <h2><span class="copy-zh">6. 查看 YouTube 双语字幕</span><span class="copy-en">6. Use YouTube bilingual subtitles</span></h2>
+        <p><span class="copy-zh">在 YouTube 视频页面选择一条可用字幕轨。启用字幕翻译后，原文和译文会显示在播放器字幕区域。AI 字幕断句、上下文和摘要属于可选服务，可能需要 AI Provider；没有可访问的字幕轨时，扩展无法生成字幕。</span><span class="copy-en">Choose an available caption track on a YouTube video page. When subtitle translation is enabled, the original and translation appear in the player caption area. AI segmentation, context, and summaries are optional and may need an AI provider. LingoFlow cannot produce captions when no accessible track is available.</span></p>
+
+        <h2><span class="copy-zh">问题排查与隐私</span><span class="copy-en">Troubleshooting and privacy</span></h2>
+        <ul>
+          <li><span class="copy-zh">若内容脚本未运行，请刷新网页并确认当前网页允许扩展访问。</span><span class="copy-en">If the content script does not run, refresh the page and check that the extension is allowed to access it.</span></li>
+          <li><span class="copy-zh">若服务请求失败，检查 Endpoint、模型、API Key 和服务商额度。</span><span class="copy-en">For a failed provider request, check its endpoint, model, API key, and account quota.</span></li>
+          <li><span class="copy-zh">在“数据与缓存”设置中清除本地翻译缓存。详见<a href="../privacy/?platform=chrome">隐私政策</a>。</span><span class="copy-en">Clear the local translation cache in Data and cache settings. See the <a href="../privacy/?platform=chrome">privacy policy</a>.</span></li>
+          <li><span class="copy-zh">报告问题时请写明版本、浏览器及版本、网站、Provider、复现步骤、预期表现和实际表现。请勿附上 API Key 或私人文本。</span><span class="copy-en">When reporting a problem, include the extension version, browser and version, site, provider, reproduction steps, expected result, and actual result. Do not include an API key or private text.</span></li>
+        </ul>
+        <p><a class="text-link" href="https://github.com/Guivyn/lingoflow/issues"><span class="copy-zh">前往 GitHub Issues 反馈</span><span class="copy-en">Report an issue on GitHub</span> →</a></p>
+      </article>
+    </main>
+    <footer class="site-footer section-wrap"><a class="brand" href="../"><img src="../media/logo128.png" width="28" height="28" alt="" /><span>LingoFlow <span class="brand-cn">灵语</span></span></a><p>GPL-3.0</p><a href="https://github.com/Guivyn/lingoflow">GitHub</a></footer>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Try LingoFlow's bilingual reading demo with prepared examples." />
+    <title>Interactive demo · LingoFlow</title>
+    <link rel="icon" href="../media/logo128.png" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <script src="../site.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../"><img src="../media/logo128.png" width="36" height="36" alt="" /><span>LingoFlow <span class="brand-cn">灵语</span></span></a>
+      <nav class="page-nav"><a href="../"><span class="copy-zh">返回首页</span><span class="copy-en">Home</span></a><a href="../guide/"><span class="copy-zh">使用指南</span><span class="copy-en">Guide</span></a></nav>
+      <div class="header-actions"><button class="quiet-button" type="button" data-theme-toggle aria-label="Toggle theme">◐</button><button class="quiet-button" type="button" data-language-toggle aria-label="Switch language">EN</button></div>
+    </header>
+    <main class="section-wrap demo-main">
+      <div class="demo-title">
+        <div><p class="eyebrow"><span class="copy-zh">静态交互示例</span><span class="copy-en">Static interactive sample</span></p><h1><span class="copy-zh">读一段，<em>试试对照。</em></span><span class="copy-en">Read a little.<br /><em>Try the comparison.</em></span></h1></div>
+        <p><span class="copy-zh">本演示使用预先准备的译文。按钮与选词气泡只展示交互样式，不连接 AI 模型或浏览器扩展 API。</span><span class="copy-en">This demo uses prepared translations. The controls and selection bubble show the interaction style; they do not call an AI model or browser extension APIs.</span></p>
+      </div>
+      <div class="demo-controls" aria-label="Demo controls">
+        <div class="style-control"><span><span class="copy-zh">译文样式</span><span class="copy-en">Translation style</span></span><button type="button" data-translation-style="underline" aria-pressed="true"><span class="copy-zh">下划线</span><span class="copy-en">Underline</span></button><button type="button" data-translation-style="paper" aria-pressed="false"><span class="copy-zh">纸笺</span><span class="copy-en">Paper</span></button><button type="button" data-translation-style="plain" aria-pressed="false"><span class="copy-zh">简洁</span><span class="copy-en">Plain</span></button></div>
+        <div class="other-control"><button class="quiet-button" type="button" data-translation-toggle aria-pressed="false"><span class="copy-zh">显示译文</span><span class="copy-en">Show translations</span></button><button class="quiet-button" type="button" data-demo-reset><span class="copy-zh">重置</span><span class="copy-en">Reset</span></button></div>
+      </div>
+      <div class="demo-layout">
+        <article class="reading-page" data-demo-article data-translation-style="underline">
+          <p class="reading-kicker">FIELD NOTES · 01</p>
+          <h2>Learning a language is a way of noticing.</h2>
+          <p class="translation">学习一门语言，也是在练习如何观察。</p>
+          <p>At first, a new language arrives as a collection of sounds. Then familiar shapes begin to appear: a greeting, a question, a small story told over tea.</p>
+          <p class="translation">起初，新的语言只是一连串声音。后来，熟悉的轮廓慢慢浮现：一句问候，一个问题，或是一段茶桌边的小故事。</p>
+          <p>Reading in two languages lets the mind move between what is known and what is still becoming clear. The original stays within reach; the translation offers a place to pause.</p>
+          <p class="translation">用两种语言阅读，让思绪在熟悉与尚待理解之间来回。原文始终近在眼前，译文则留下一处停顿的地方。</p>
+          <blockquote>“A different language is a different vision of life.” <cite>— Federico Fellini</cite></blockquote>
+          <p class="translation">“另一种语言，就是另一种看待生活的方式。” <span class="translation-attribution">— 费德里科·费里尼</span></p>
+        </article>
+        <aside class="demo-side">
+          <div class="sample-window">
+            <div class="sample-window-top"><img src="../media/logo128.png" alt="" /><span>LingoFlow</span><span class="window-dots">•••</span></div>
+            <div class="sample-window-body"><small><span class="copy-zh">划词示例</span><span class="copy-en">Selection sample</span></small><h3>quiet</h3><p>/ˈkwaɪət/</p><div class="lookup-result">安静的；平静的</div><p class="lookup-detail" data-lookup-detail hidden><span class="copy-zh">既可以描述声音很轻，也可以形容平和、不受打扰的状态。</span><span class="copy-en">Used for low sound, or a calm state without disturbance.</span></p><button type="button" class="button button-quiet sample-lookup" data-sample-lookup aria-pressed="false"><span class="copy-zh">查看释义</span><span class="copy-en">View definition</span></button></div>
+          </div>
+          <div class="sample-caption"><div class="sample-video"><span class="play-glyph">▶</span><div class="caption-stack"><span>Keep the original within reach.</span><strong>让原文始终近在眼前。</strong></div></div><small><span class="copy-zh">字幕界面样式示例</span><span class="copy-en">Subtitle interface sample</span></small></div>
+          <p class="demo-footnote"><span class="copy-zh">真实翻译由扩展调用你配置的服务完成。</span><span class="copy-en">Live translations are provided by the service configured in the extension.</span></p>
+        </aside>
+      </div>
+      <div class="selection-bubble" data-selection-bubble hidden role="status" aria-live="polite"><b>quiet</b><span>安静的；平静的</span><small><span class="copy-zh">示例译文</span><span class="copy-en">Sample translation</span></small></div>
+    </main>
+    <footer class="site-footer section-wrap"><a class="brand" href="../"><img src="../media/logo128.png" width="28" height="28" alt="" /><span>LingoFlow <span class="brand-cn">灵语</span></span></a><p><span class="copy-zh">示例数据 · 无模型请求</span><span class="copy-en">Sample data · no model requests</span></p><a href="https://github.com/Guivyn/lingoflow/issues"><span class="copy-zh">反馈</span><span class="copy-en">Feedback</span></a></footer>
+  </body>
+</html>

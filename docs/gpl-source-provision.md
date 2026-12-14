@@ -1,4 +1,4 @@
-# GPL-3.0 源码提供与发布检查（v1）
+# GPL-3.0-only source provision
 
 ## 发布包内容
 
@@ -19,6 +19,6 @@ pnpm build+zip
 
 ## GitHub 发布源
 
-GitHub Release 的源码 ZIP/TAR 是对应 Release tag 的仓库快照。发布 `chrome.zip` 时，构建提交应与该 tag 指向同一提交；源码归档和安装包应在同一 Release 页面或同一交付渠道可取得。仓库和 Release 入口为 <https://github.com/Guivyn/lingoflow/releases>。
+GitHub Release 的源码 ZIP/TAR 是对应 Release tag 的仓库快照。发布扩展 ZIP 时，构建提交应与该 tag 指向同一提交；源码归档和安装包应在同一 Release 页面或同一交付渠道可取得。仓库和 Release 入口为 <https://github.com/Guivyn/lingoflow/releases>。
 
 自动化检查能确认许可证和项目源码快照随安装包提供，并能检查 ZIP 完整性。它不能代替第三方依赖的许可证兼容性与版权声明审阅，也不能单凭包内文件证明某个已发布二进制由特定 tag 构建。正式发布时应核对 tag、构建提交及 Release 附件，并保留第三方许可声明。

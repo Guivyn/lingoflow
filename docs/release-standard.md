@@ -30,8 +30,8 @@ Provider 能力只定义在 `providers/capabilities.js`，Provider 实现、旧�
 
 修改主来源后运行 `pnpm sync-version`。`pnpm check:standard` 只检查，不改文件；发现派生内容漂移会失败。CI 在构建前运行它，避免自动修正掩盖仓库遗漏。构建直接从版本主来源注入应用版本。
 
-`pnpm build+zip` 依次构建、压缩、运行 `pnpm verify:release`。校验器检查构建 manifest 版本、MV3、入口、图标、语言资源、manifest 本地化键、网页可访问资源和 HTML 本地资源引用；读取实际 ZIP，并逐文件与构建目录比较。ZIP 内路径、重复文件和压缩格式也经过检查。
+`pnpm build+zip` 依次构建、压缩、运行 `pnpm verify:release`。校验器检查构建 manifest 版本、MV3、入口、图标、语言资源、manifest 本地化键、网页可访问资源、HTML 本地资源引用，以及常见 API 凭据格式和环境文件；读取实际 Chrome/Edge ZIP，并逐文件与构建目录比较。扩展清单位于两个 ZIP 的根目录，ZIP 内路径、重复文件和压缩格式也经过检查。Edge 包与 Chrome 包内容及 ZIP 字节一致。
 
-校验成功生成 `build/chrome.zip.sha256` 与 `build/release-report.json`。报告包含 Git revision、工作区是否有改动、配置/实际 Node 版本、文件列表及各文件 SHA-256。CI 上传 ZIP、摘要和报告，保留 30 天，产物名称包含提交 SHA。上传 CI 产物不等同于发布 GitHub Release。
+校验成功生成 `build/chrome.zip.sha256`、`build/edge.zip.sha256` 与 `build/release-report.json`。报告包含 Git revision、工作区是否有改动、配置/实际 Node 版本、Chrome/Edge 文件列表及各文件 SHA-256。CI 上传 ZIP、摘要和报告，保留 30 天，产物名称包含提交 SHA。上传 CI 产物不等同于发布 GitHub Release。
 
 本地如使用不同 Node 版本，报告会记录实际版本；正式 CI 按 `.nvmrc` 执行。包内容检查不能替代浏览器运行验收。

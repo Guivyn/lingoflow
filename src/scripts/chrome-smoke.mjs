@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { access, mkdtemp, readFile, rm } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,8 +40,37 @@ function chromeCandidates() {
   ];
 }
 
+async function playwrightChromiumCandidates() {
+  const browsersPath =
+    process.env.PLAYWRIGHT_BROWSERS_PATH ||
+    (process.platform === "win32"
+      ? path.join(
+          process.env.LOCALAPPDATA ||
+            path.join(os.homedir(), "AppData", "Local"),
+          "ms-playwright"
+        )
+      : path.join(os.homedir(), ".cache", "ms-playwright"));
+  const revisions = await readdir(browsersPath, { withFileTypes: true }).catch(
+    () => []
+  );
+  const browserDirectory =
+    process.platform === "win32"
+      ? "chrome-win64/chrome.exe"
+      : process.platform === "darwin"
+        ? "chrome-mac/Chromium.app/Contents/MacOS/Chromium"
+        : "chrome-linux/chrome";
+
+  return revisions
+    .filter((entry) => entry.isDirectory() && /^chromium-\d+$/.test(entry.name))
+    .sort((a, b) => Number(b.name.slice(9)) - Number(a.name.slice(9)))
+    .map((entry) => path.join(browsersPath, entry.name, browserDirectory));
+}
+
 async function findChrome() {
-  for (const candidate of chromeCandidates()) {
+  const candidates = process.env.CHROME_PATH
+    ? chromeCandidates()
+    : [...(await playwrightChromiumCandidates()), ...chromeCandidates()];
+  for (const candidate of candidates) {
     try {
       await access(candidate);
       return candidate;
@@ -173,6 +202,25 @@ let chromeExit;
 let backgroundSession;
 let browserSession;
 let extensionSession;
+const screenshotDir = process.env.LINGOFLOW_CAPTURE_DIR;
+
+async function captureScreenshot(filename) {
+  if (!screenshotDir) return;
+  await extensionSession.send("Emulation.setDeviceMetricsOverride", {
+    width: 1280,
+    height: 800,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  const { data } = await extensionSession.send("Page.captureScreenshot", {
+    format: "png",
+    fromSurface: true,
+    captureBeyondViewport: false,
+  });
+  await mkdir(screenshotDir, { recursive: true });
+  await writeFile(path.join(screenshotDir, filename), Buffer.from(data, "base64"));
+  await extensionSession.send("Emulation.clearDeviceMetricsOverride");
+}
 
 try {
   await access(path.join(extensionDir, "manifest.json"));
@@ -300,7 +348,24 @@ try {
     JSON.parse(await readFile(path.join(extensionDir, "manifest.json"), "utf8"))
       .version
   );
-  await backgroundSession.evaluate("chrome.runtime.openOptionsPage()");
+  const initialOnboardingState = await waitFor(
+    () =>
+      backgroundSession.evaluate(`(async () => {
+        const values = await chrome.storage.local.get(null);
+        const entry = Object.entries(values).find(([key]) =>
+          key.toLowerCase().endsWith("_onboarding")
+        );
+        if (!entry) return null;
+        try {
+          const state = typeof entry[1] === "string" ? JSON.parse(entry[1]) : entry[1];
+          return state?.status === "pending" ? state : null;
+        } catch {
+          return null;
+        }
+      })()`),
+    "fresh-install onboarding state"
+  );
+  assert.equal(initialOnboardingState.status, "pending");
   const optionsTarget = await waitFor(async () => {
     const targetsResponse = await fetch(`${debugPort.base}/json/list`);
     const targets = await targetsResponse.json();
@@ -309,7 +374,7 @@ try {
         target.type === "page" &&
         target.url.startsWith(`chrome-extension://${extensionId}/options.html`)
     );
-  }, "Options page target");
+  }, "Options page automatically opened after first install");
   extensionSession = await connectCdp(optionsTarget.webSocketDebuggerUrl);
   await extensionSession.send("Page.enable");
   await extensionSession.send("Runtime.enable");
@@ -332,8 +397,9 @@ try {
     () => extensionSession.evaluate("location.hash === '#/onboarding'"),
     "first-install onboarding route"
   );
+  await captureScreenshot("04-onboarding.png");
   const clickButton = async (labels, description) => {
-    const clicked = await extensionSession.evaluate(`(() => {
+    const click = () => extensionSession.evaluate(`(() => {
       const labels = ${JSON.stringify(labels)};
       const button = [...document.querySelectorAll("button")].find((item) =>
         labels.includes(item.textContent.trim())
@@ -342,7 +408,7 @@ try {
       button.click();
       return true;
     })()`);
-    assert(clicked, `Could not click ${description}`);
+    await waitFor(click, `${description} button`, 10000);
   };
   await clickButton(
     [
@@ -374,6 +440,49 @@ try {
     () => extensionSession.evaluate("location.hash === '#/onboarding'"),
     "reopened onboarding route"
   );
+  await waitFor(
+    () =>
+      extensionSession.evaluate(
+        "document.querySelectorAll('[role=combobox]').length >= 2"
+      ),
+    "onboarding language controls"
+  );
+  await extensionSession.evaluate(`(() => {
+    const selects = [...document.querySelectorAll('[role="combobox"]')];
+    const target = selects[1];
+    if (!target) return false;
+    const rect = target.getBoundingClientRect();
+    target.dispatchEvent(new MouseEvent("mousedown", {
+      bubbles: true,
+      cancelable: true,
+      clientX: rect.x + 8,
+      clientY: rect.y + 8,
+    }));
+    return true;
+  })()`);
+  try {
+    await waitFor(
+      () =>
+        extensionSession.evaluate(
+          "!!document.querySelector('[role=option][data-value=\"en\"]') || !!document.querySelector('li[data-value=\"en\"]')"
+        ),
+      "target language menu"
+    );
+  } catch (error) {
+    const controls = await extensionSession.evaluate(`JSON.stringify({
+      selects: [...document.querySelectorAll('[role="combobox"]')].map((item) => ({text: item.textContent.trim(), label: item.getAttribute('aria-label'), expanded: item.getAttribute('aria-expanded')})),
+      options: [...document.querySelectorAll('[role="option"], li.MuiMenuItem-root')].map((item) => ({text: item.textContent.trim(), value: item.getAttribute('data-value'), role: item.getAttribute('role')})),
+      body: document.body?.innerText?.slice(0, 1200),
+    })`);
+    throw new Error(`${error.message}; controls=${controls}`);
+  }
+  const targetLanguageSelected = await extensionSession.evaluate(`(() => {
+    const option = document.querySelector('[role="option"][data-value="en"], li[data-value="en"]');
+    if (!option) return false;
+    option.click();
+    return true;
+  })()`);
+  assert(targetLanguageSelected, "Could not select English as the target language");
   await clickButton(
     ["Continue", "继续", "繼續", "続行", "계속", "Devam et"],
     "continue to provider step"
@@ -394,6 +503,24 @@ try {
       ),
     "optional provider step"
   );
+  const languageSettings = await extensionSession.evaluate(`(async () => {
+    const values = await chrome.storage.local.get(null);
+    const settingEntry = Object.entries(values).find(([key]) => key.toLowerCase().includes("_setting_v"));
+    const rulesEntry = Object.entries(values).find(([key]) => key.toLowerCase().includes("_rules_v"));
+    const setting = settingEntry ? JSON.parse(settingEntry[1]) : {};
+    const rules = rulesEntry ? JSON.parse(rulesEntry[1]) : [];
+    const globalRule = rules.find((rule) => rule.pattern === "*") || {};
+    return {
+      reading: setting.tranboxSetting?.toLang,
+      subtitles: setting.subtitleSetting?.toLang,
+      website: globalRule.toLang,
+    };
+  })()`);
+  assert.deepEqual(languageSettings, {
+    reading: "en",
+    subtitles: "en",
+    website: "en",
+  });
   await clickButton(
     [
       "Skip for now",
@@ -437,6 +564,15 @@ try {
   })()`);
   assert.equal(onboardingState?.status, "complete");
 
+  await extensionSession.send("Page.reload", { ignoreCache: true });
+  await waitFor(
+    () =>
+      extensionSession.evaluate(
+        "location.hash === '#/' && !!document.querySelector('main')?.innerText.trim()"
+      ),
+    "completed onboarding does not reopen after restart"
+  );
+
   await extensionSession.evaluate(
     `chrome.storage.local.remove(${JSON.stringify(onboardingKey)}).then(() => { location.hash = '#/rules'; return true; })`
   );
@@ -444,6 +580,13 @@ try {
   await waitFor(
     () => extensionSession.evaluate("location.hash === '#/rules'"),
     "existing-install Options route without onboarding state"
+  );
+  await waitFor(
+    () =>
+      extensionSession.evaluate(
+        "!!document.querySelector('main')?.innerText.trim()"
+      ),
+    "rules page render after restart"
   );
   const initialRoute = await extensionSession.evaluate("location.hash");
   const initialMainText = await extensionSession.evaluate(
@@ -476,6 +619,7 @@ try {
     initialMainText,
     "React Router navigation did not change the route view"
   );
+  await captureScreenshot("05-provider.png");
 
   await extensionSession.evaluate(
     `chrome.runtime.sendMessage({action: "update_csp", args: {orilist: "http://localhost"}})`

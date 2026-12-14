@@ -6,9 +6,9 @@
   <img src="./assets/readme/hero.svg" width="100%" alt="LingoFlow 灵语：保留原文，随时对照译文。网页、划词与 YouTube 字幕。">
 </p>
 
-**一款开源的 Chrome 双语阅读扩展。** 在网页中直接对照原文与译文，也支持选中文字、悬停段落和 YouTube 双语字幕。
+**一款开源的 Chromium 双语阅读扩展。** 在网页中直接对照原文与译文，也支持选中文字、悬停段落和 YouTube 双语字幕。
 
-[**下载 Chrome 安装包 →**](https://github.com/Guivyn/lingoflow/releases/latest) · [安装说明](#安装开始阅读) · [反馈问题](https://github.com/Guivyn/lingoflow/issues)
+[查看已发布安装包 →](https://github.com/Guivyn/lingoflow/releases/latest) · [源代码](https://github.com/Guivyn/lingoflow) · [产品官网（Pages 部署后可用）](https://guivyn.github.io/lingoflow/) · [交互 Demo](https://guivyn.github.io/lingoflow/demo/) · [使用指南](https://guivyn.github.io/lingoflow/guide/) · [隐私政策](https://guivyn.github.io/lingoflow/privacy/?platform=chrome) · [反馈问题](https://github.com/Guivyn/lingoflow/issues)
 
 ## 按你的阅读习惯设置
 
@@ -36,7 +36,7 @@
 ## 安装，开始阅读
 
 1. 下载 [最新版 Release](https://github.com/Guivyn/lingoflow/releases/latest) 中的 <code>chrome.zip</code> 并解压。
-2. 打开 <code>chrome://extensions</code>，启用“开发者模式”，点击“加载已解压的扩展程序”。
+2. Chrome 打开 <code>chrome://extensions</code>，Edge 打开 <code>edge://extensions</code>，启用“开发者模式”并点击“加载已解压的扩展程序”。
 3. 选择解压目录。打开外文网页，点击扩展图标，或按 <code>Alt+S</code> 开始翻译。
 
 首次安装会打开“快速开始”，用于设置原文和目标语言。AI 服务配置可以跳过；只有点击“读取模型”“测试连接”或试译示例时才会发出请求。完成或跳过引导后即可正常使用，之后可在设置页侧栏重新打开“快速开始”。已有安装升级时不会被强制带入引导。
@@ -47,7 +47,7 @@
 
 请求支持后台取消、并发上限和按错误类型重试。缓存区分有效配置与完整上下文，读取时执行有效期和条目数量限制。通用设置、网站规则和悬浮按钮使用统一的保存失败反馈。
 
-详细说明见 [缓存策略](docs/cache-policy.md)、[性能基线](docs/performance/README.md) 与 [上游兼容范围](docs/upstream-integration_v2.md)。性能基线使用可重复的模拟服务，不代表真实接口的实测提速。本版本未包含本地 AI、音频转写、PDF/EPUB/图片翻译及服务插件运行时。
+详细说明见 [缓存策略](docs/cache-policy.md)、[模拟服务性能基线](docs/performance/README.md) 与 [上游兼容范围](docs/upstream-compatibility.md)。性能数据来自模拟服务，不代表真实接口提速。本版本未包含本地 AI、音频转写、PDF/EPUB/图片翻译及服务插件运行时。
 
 当前版本改进见 [Release 说明](https://github.com/Guivyn/lingoflow/releases/latest)。大版本升级沿用现有存储命名空间，保留已有本地配置和规则。
 
@@ -56,11 +56,11 @@
 - **机器翻译**：Google、Microsoft、DeepL、DeepLX。
 - **AI 翻译**：DeepSeek、OpenAI、Custom，可按接口能力使用流式输出、批处理聚合、上下文记忆、Prompt 和 Hook。
 
-自定义翻译接口的接入与 Hook 说明见 [docs/custom-api_v2.md](docs/custom-api_v2.md)。界面设计规范见 [docs/DESIGN.md](docs/DESIGN.md)。
+自定义翻译接口的接入与 Hook 说明见 [自定义 API](docs/custom-api.md)。界面设计规范见 [设计系统](docs/DESIGN.md)。
 
 ## 快捷键
 
-| Chrome 全局快捷键 | 作用 |
+| Chromium 浏览器全局快捷键 | 作用 |
 | --- | --- |
 | `Alt+K` | 打开扩展弹窗 |
 | `Alt+S` | 切换整页翻译 |
@@ -71,8 +71,9 @@
 ## 权限与数据
 
 - 扩展需要 `<all_urls>` 权限，才能读取并在任意网页中插入双语译文；`storage`、`scripting` 和右键菜单权限分别用于配置保存、页面注入和上下文操作。
-- 翻译文本会发送给当前选择的翻译服务。不同服务的 Endpoint、API Key 和数据保留政策不同，请在启用前自行确认。
-- 配置项和翻译缓存由浏览器本地存储管理；不要把 API Key 放进截图、Issue 或日志中。
+- `tts` 用于用户触发的朗读；`declarativeNetRequest` 与 `declarativeNetRequestWithHostAccess` 用于用户配置的网站兼容规则。完整用途见[权限说明](docs/store/permissions-and-privacy.md)。
+- 翻译文本、选中文本、字幕及可选上下文会发送给当前功能所配置的服务。服务商各自控制数据保留；本地设置、API Key 和翻译缓存由浏览器管理。
+- [隐私政策](https://guivyn.github.io/lingoflow/privacy/?platform=chrome)说明数据流和清除方式。请勿把 API Key 放进截图、Issue 或日志中。
 
 ## 开发
 
@@ -91,9 +92,13 @@ pnpm test        # 单元测试
 pnpm test:ci     # 单次、非交互测试
 pnpm lint        # ESLint
 pnpm build       # 构建 Chrome 扩展，产物输出到 build/chrome/
+pnpm site:build  # 构建 GitHub Pages 静态站点到 build/site/
+pnpm site:preview # 本地预览静态站点
 ```
 
-构建后在 Chrome 中加载 `build/chrome/`。运行 `pnpm build+zip` 生成 `build/chrome.zip`、SHA-256 校验文件与构建报告。[CI](https://github.com/Guivyn/lingoflow/actions/workflows/ci.yml) 执行检查并保留构建产物。
+构建后在 Chrome 中加载 `build/chrome/`。运行 `pnpm build+zip` 生成 `build/chrome.zip`、字节完全相同的 `build/edge.zip`、两个 SHA-256 校验文件与构建报告。[CI](https://github.com/Guivyn/lingoflow/actions/workflows/ci.yml) 执行检查并保留构建产物。
+
+Edge 使用相同的 Manifest V3 包。商店描述、权限理由、截图和提交流程见 [`docs/store/`](docs/store/)。GitHub Pages 由仓库所有者手动运行 Actions 工作流发布；在线 Demo 使用预先准备的译文，不调用模型或扩展 API。
 
 ## 反馈与贡献
 
@@ -103,9 +108,7 @@ pnpm build       # 构建 Chrome 扩展，产物输出到 build/chrome/
 
 ## 致谢
 
-LingoFlow 的核心代码借鉴自 [fishjar/kiss-translator](https://github.com/fishjar/kiss-translator)（GPL-3.0）。
-我们在此基础上重写了页面扫描、规则匹配、译文渲染、YouTube 字幕管线与全新 UI 设计系统。
-感谢 fishjar 与 kiss-translator 社区的开源贡献。
+LingoFlow 基于 [fishjar/kiss-translator](https://github.com/fishjar/kiss-translator)，按 GPL-3.0-only 分发。页面扫描、规则匹配、译文渲染、YouTube 字幕管线和 UI 设计系统经过独立改进；扩展 ZIP 同时提供对应源码归档。详见[源码提供说明](docs/gpl-source-provision.md)。
 
 ## 许可证
 

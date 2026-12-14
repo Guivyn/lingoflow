@@ -6,9 +6,9 @@
   <img src="./assets/readme/hero-en.svg" width="100%" alt="LingoFlow: keep the original text and read the translation alongside it.">
 </p>
 
-**An open-source Chrome extension for bilingual reading.** Read webpages with the original text and translation together, translate selected text or hovered paragraphs, and follow YouTube with bilingual subtitles.
+**An open-source Chromium extension for bilingual reading.** Read webpages with the original text and translation together, translate selected text or hovered paragraphs, and follow YouTube with bilingual subtitles.
 
-[**Download for Chrome →**](https://github.com/Guivyn/lingoflow/releases/latest) · [Installation](#install-and-start-reading) · [Report an issue](https://github.com/Guivyn/lingoflow/issues)
+[Available releases →](https://github.com/Guivyn/lingoflow/releases/latest) · [Source code](https://github.com/Guivyn/lingoflow) · [Product site (after Pages is enabled)](https://guivyn.github.io/lingoflow/) · [Interactive demo](https://guivyn.github.io/lingoflow/demo/) · [User guide](https://guivyn.github.io/lingoflow/guide/) · [Privacy policy](https://guivyn.github.io/lingoflow/privacy/?platform=chrome) · [Report an issue](https://github.com/Guivyn/lingoflow/issues)
 
 ## Make it fit your reading
 
@@ -36,7 +36,7 @@ Choose your languages and provider, then switch between bilingual and translatio
 ## Install and start reading
 
 1. Download <code>chrome.zip</code> from the [latest release](https://github.com/Guivyn/lingoflow/releases/latest) and unzip it.
-2. Open <code>chrome://extensions</code>, enable **Developer mode**, and choose **Load unpacked**.
+2. Open <code>chrome://extensions</code> in Chrome or <code>edge://extensions</code> in Edge, enable **Developer mode**, and choose **Load unpacked**.
 3. Select the extracted directory. Open a foreign-language page and click the extension icon, or press <code>Alt+S</code>.
 
 On first install, LingoFlow opens **Quick start** to set the source and target languages. AI service setup is optional. Requests are sent only when you click **Load models**, **Test connection**, or translate the example. You can use the extension after completing or skipping the guide, and reopen it from the Options sidebar. Existing installations are not forced into onboarding after an update.
@@ -47,7 +47,7 @@ The default configuration uses Microsoft's built-in endpoint. Other providers ma
 
 Requests support background cancellation, bounded concurrency, and error-aware retries. Cache identities account for effective configuration and full context; expiry and entry limits are enforced. Settings, website rules, and floating-button preferences share save-failure feedback.
 
-See the [cache policy](docs/cache-policy.md), [performance baseline](docs/performance/README.md), and [upstream compatibility](docs/upstream-integration_v2.md). Performance measurements use a repeatable simulated service and do not establish real-provider speed gains. Local AI, audio transcription, PDF/EPUB/image translation, and plugin runtimes are not included.
+See the [cache policy](docs/cache-policy.md), [simulated-service performance baseline](docs/performance/README.md), and [upstream compatibility](docs/upstream-compatibility.md). Performance measurements use a simulated service and do not establish real-provider speed gains. Local AI, audio transcription, PDF/EPUB/image translation, and plugin runtimes are not included.
 
 Latest version: [Release notes](https://github.com/Guivyn/lingoflow/releases/latest). Existing local settings and rules retain their storage namespace across the major-version upgrade.
 
@@ -56,11 +56,11 @@ Latest version: [Release notes](https://github.com/Guivyn/lingoflow/releases/lat
 - **Machine translation**: Google, Microsoft, DeepL, and DeepLX.
 - **AI translation**: DeepSeek, OpenAI, and Custom, with streaming, batch aggregation, context, prompts, and hooks where supported by the selected interface.
 
-See [docs/custom-api_v2.md](docs/custom-api_v2.md) for custom endpoints and hooks, and [docs/DESIGN.md](docs/DESIGN.md) for the interface design system.
+See [custom API setup](docs/custom-api.md) for custom endpoints and hooks, and the [design system](docs/DESIGN.md) for interface conventions.
 
 ## Shortcuts
 
-| Chrome global shortcut | Action |
+| Chromium browser global shortcut | Action |
 | --- | --- |
 | `Alt+K` | Open the extension popup |
 | `Alt+S` | Toggle whole-page translation |
@@ -70,9 +70,9 @@ The active global bindings are shown in `chrome://extensions/shortcuts`. Page-le
 
 ## Permissions and data
 
-- LingoFlow requests `<all_urls>` so it can read and insert translations on arbitrary webpages; `storage`, `scripting`, and context-menu permissions support configuration, injection, and page actions.
-- Translation text is sent to the provider you select. Endpoint, API-key, and data-retention policies vary by service.
-- Configuration and translation caches are managed by browser-local storage. Do not put API keys in screenshots, Issues, or logs.
+- LingoFlow requests `<all_urls>` to run reading features on pages where you choose to use them. `storage`, `scripting`, `contextMenus`, `tts`, and the DNR permissions support the current settings, page actions, speech, and user-configured site rules. See the [permission explanations](docs/store/permissions-and-privacy.md).
+- Translation text, selected text, captions, and optional context are sent to the provider configured for that feature. Each provider controls its own retention and processing.
+- The [privacy policy](https://guivyn.github.io/lingoflow/privacy/?platform=chrome) explains local storage, API-key use, and how to clear the cache. Do not post API keys in screenshots, Issues, or logs.
 
 ## Development
 
@@ -91,9 +91,13 @@ pnpm test        # unit tests
 pnpm test:ci     # one non-interactive test run
 pnpm lint        # ESLint
 pnpm build       # build the Chrome extension into build/chrome/
+pnpm site:build  # build the GitHub Pages site into build/site/
+pnpm site:preview # preview the static site locally
 ```
 
-Load `build/chrome/` in Chrome after building. Run `pnpm build+zip` to produce `build/chrome.zip`, its SHA-256 checksum, and a build report. [CI](https://github.com/Guivyn/lingoflow/actions/workflows/ci.yml) runs the checks and retains build artifacts.
+Load `build/chrome/` in Chrome after building. Run `pnpm build+zip` to produce `build/chrome.zip`, the byte-identical `build/edge.zip`, both SHA-256 checksums, and a build report. [CI](https://github.com/Guivyn/lingoflow/actions/workflows/ci.yml) runs the checks and retains build artifacts.
+
+Edge uses the same Manifest V3 package. The online demo uses prepared translations and does not call a model or browser extension APIs. Store copy, permission notes, screenshots, and account-owner steps are in [`docs/store/`](docs/store/).
 
 ## Contributing
 
@@ -103,7 +107,7 @@ Load `build/chrome/` in Chrome after building. Run `pnpm build+zip` to produce `
 
 ## Acknowledgements
 
-LingoFlow is based on core code from [fishjar/kiss-translator](https://github.com/fishjar/kiss-translator) (GPL-3.0). The page scanner, rule matching, translation renderer, YouTube subtitle pipeline, and UI design system were rewritten on top of that foundation.
+LingoFlow is based on [fishjar/kiss-translator](https://github.com/fishjar/kiss-translator) and distributed under GPL-3.0-only. The page scanner, rule matching, translation renderer, YouTube subtitle pipeline, and UI design system include independent improvements. The extension ZIP includes the corresponding source archive; see the [source provision notes](docs/gpl-source-provision.md).
 
 ## License
 

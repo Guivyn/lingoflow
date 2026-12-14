@@ -1,25 +1,51 @@
 ---
-name: Bug report
-about: Create a report to help us improve 撰写一份报告帮助我们改进
-title: "[BUG] ..."
+name: Bug or compatibility report
+about: Report a bug, website compatibility issue, or usage problem
+title: "[BUG] "
 labels: bug
 assignees: ''
-
 ---
 
-1. Environment / 运行环境
-- OS / 操作系统:     [e.g. Windows 11, macOS 14]
-- Browser / 浏览器:     [e.g. Chrome 120]
-- Software Type / 软件类型:     [e.g. Extension / 扩展]
-- Version / 版本号:     [e.g. v1.2.0]
+Before posting, remove API keys, private page text, account names, and other sensitive details from this report and any screenshots.
 
-2. Description / 问题描述
-A clear and concise description of what the bug is.
-请清晰、简洁地描述该 Bug 是什么。
+提交前请从内容和截图中移除 API Key、私人网页文本、账号名称及其他敏感信息。
 
-3. Steps to Reproduce / 复现步骤
+### LingoFlow version / LingoFlow 版本
 
+### Browser and version / 浏览器及版本
 
-4. Screenshots / 截图 (Optional / 可选)
-If applicable, add screenshots to help explain your problem.
-如果有截图，请在此处添加，以便更直观地说明问题。
+### Operating system / 操作系统
+
+### Problem type / 问题类型
+
+- [ ] Translation bug / 翻译问题
+- [ ] Website compatibility / 网站兼容性
+- [ ] Usage question / 使用问题
+
+### Website / 问题网站
+
+Share the domain or a public URL only. Remove private paths and query values.
+
+仅填写域名或公开页面地址；请移除私人路径和查询参数。
+
+### Translation provider / 翻译服务
+
+Name the provider type only. Do not include an API key, token, or account ID.
+
+仅填写服务类型；不要提供 API Key、令牌或账号 ID。
+
+### Steps to reproduce / 复现步骤
+
+1.
+2.
+3.
+
+### Expected result / 预期表现
+
+### Actual result / 实际表现
+
+### Additional details / 其他信息
+
+Add a sanitized screenshot or error message if it helps. Avoid submitting private page content.
+
+如有帮助，可附上已脱敏的截图或错误信息。请勿提交私人页面内容。

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="How the LingoFlow browser extension handles webpage text, selected text, captions, settings, API keys, and translation cache." />
+    <title>Privacy policy · LingoFlow</title>
+    <link rel="icon" href="../media/logo128.png" />
+    <link rel="stylesheet" href="../site.css" />
+    <script src="../site.js" defer></script>
+    <script src="privacy.js" defer></script>
+  </head>
+  <body data-platform="chrome">
+    <header class="site-header">
+      <a class="brand" href="../"><img src="../media/logo128.png" width="36" height="36" alt="" /><span>LingoFlow <span class="brand-cn">灵语</span></span></a>
+      <nav class="page-nav"><a href="../"><span class="copy-zh">产品首页</span><span class="copy-en">Home</span></a><a href="../guide/"><span class="copy-zh">使用指南</span><span class="copy-en">Guide</span></a></nav>
+      <div class="header-actions"><button class="quiet-button" type="button" data-language-toggle aria-label="Switch language">EN</button></div>
+    </header>
+    <main class="page-main">
+      <section class="page-intro section-wrap">
+        <p class="eyebrow"><span class="copy-zh">数据处理说明</span><span class="copy-en">Data handling</span></p>
+        <h1><span class="copy-zh">隐私政策</span><span class="copy-en">Privacy policy</span></h1>
+        <p><span class="copy-zh">本政策说明 LingoFlow 浏览器扩展如何处理翻译所需的数据。生效日期：2026 年 12 月 14 日。当前查看平台：<strong id="platform-name">Chrome</strong>。</span><span class="copy-en">This policy explains how the LingoFlow browser extension handles data used for translation. Effective date: 14 December 2026. Platform view: <strong id="platform-name-en">Chrome</strong>.</span></p>
+      </section>
+      <article class="content-column">
+        <div class="notice">
+          <span class="copy-zh">单一用途与 Limited Use：LingoFlow 仅为用户可见的双语网页阅读、划词翻译和视频字幕功能读取及使用相关数据。LingoFlow 不出售这些数据、不将其用于广告，也不允许开发者人员阅读翻译内容。只有在提供你启用的翻译功能所必需时，相关文字才会发送给你选择或配置的服务商。</span>
+          <span class="copy-en">Single purpose and Limited Use: LingoFlow reads and uses relevant data only for its user-facing bilingual webpage, text-selection, and video-caption features. LingoFlow does not sell this data, use it for advertising, or allow its maintainers to read translation content. Text is sent to a provider you choose or configure only when needed to provide a feature you enable.</span>
+        </div>
+
+        <h2><span class="copy-zh">LingoFlow 提供什么</span><span class="copy-en">What LingoFlow does</span></h2>
+        <p><span class="copy-zh">LingoFlow 在你使用的 <span class="platform-word">Chrome</span> 浏览器中提供网页双语翻译、划词与悬停查询、YouTube 双语字幕，以及可选的 AI 词典、摘要或字幕断句能力。LingoFlow 不要求账号，也没有由项目维护者运营的翻译后端。</span><span class="copy-en">LingoFlow provides bilingual webpage translation, text selection and hover lookup, YouTube bilingual subtitles, and optional AI dictionary, summary, or subtitle-segmentation features in <span class="platform-word">Chrome</span>. It requires no account and has no translation backend operated by the project maintainers.</span></p>
+
+        <h2><span class="copy-zh">处理的数据</span><span class="copy-en">Data that is processed</span></h2>
+        <ul>
+          <li><strong><span class="copy-zh">网页文本与上下文：</span><span class="copy-en">Webpage text and context:</span></strong> <span class="copy-zh">当你手动开启网页翻译，或启用站点规则的自动翻译时，扩展读取需要翻译的可见文本。为改善语境，配置的请求可能包含页面标题、页面描述、YouTube 视频标题或相关上下文。标准请求不自动加入完整页面 URL。</span><span class="copy-en">When you start page translation or enable automatic translation for a site, the extension reads text selected for translation. A configured prompt may also use the page title, description, YouTube video title, or relevant context. Standard requests do not automatically include the full page URL.</span></li>
+          <li><strong><span class="copy-zh">页面地址：</span><span class="copy-en">Page address:</span></strong> <span class="copy-zh">扩展在本地读取当前页面地址，以匹配网站规则、黑名单并确定页面功能。页面地址本身不会自动发送给 LingoFlow 服务器；自定义 Prompt 或用户编写的 Request Hook 可以改变发给 Provider 的内容。</span><span class="copy-en">The extension reads the current page address locally to match site rules, apply the blacklist, and choose page behavior. The address is not automatically sent to a LingoFlow server. A custom prompt or user-authored Request Hook can change what is sent to a provider.</span></li>
+          <li><strong><span class="copy-zh">选中文本：</span><span class="copy-en">Selected text:</span></strong> <span class="copy-zh">使用划词翻译或词典时，当前选区和你明确提交的文本会交给对应的翻译或词典服务。</span><span class="copy-en">When you use selection translation or a dictionary, the selected text and text you explicitly submit are sent to the corresponding translation or dictionary service.</span></li>
+          <li><strong><span class="copy-zh">视频字幕：</span><span class="copy-en">Video captions:</span></strong> <span class="copy-zh">在支持的 YouTube 字幕流程中，扩展读取页面提供的字幕轨；当字幕翻译或你选择的可选 AI 字幕功能运行时，相关字幕内容会发送给对应服务。</span><span class="copy-en">On supported YouTube caption flows, the extension reads the caption track made available by the page. Caption text is sent to the corresponding provider when subtitle translation or an optional AI subtitle feature runs.</span></li>
+          <li><strong><span class="copy-zh">设置与凭据：</span><span class="copy-en">Settings and credentials:</span></strong> <span class="copy-zh">浏览器本地保存语言、网站规则、界面偏好、翻译服务配置及你输入的 API Key。API Key 会随相应请求发送给配置的服务端点。</span><span class="copy-en">Language choices, site rules, interface preferences, provider settings, and API keys you enter are stored in the browser's local extension storage. An API key is sent to its configured endpoint with the relevant request.</span></li>
+          <li><strong><span class="copy-zh">本地翻译缓存：</span><span class="copy-en">Local translation cache:</span></strong> <span class="copy-zh">扩展使用浏览器 CacheStorage 保存翻译结果及缓存元数据。默认有效期为 7 天、最多 2,000 条；有效期和数量可在扩展设置中调整。缓存请求键使用请求体摘要，不在缓存键中保存原始请求正文。</span><span class="copy-en">The extension uses browser CacheStorage for translation results and cache metadata. The default expiry is 7 days with a 2,000-entry limit; both can be adjusted in extension settings. Cache request keys use a digest of the request body rather than storing that body in the key.</span></li>
+        </ul>
+
+        <h2><span class="copy-zh">接收方与第三方服务</span><span class="copy-en">Recipients and third-party services</span></h2>
+        <p><span class="copy-zh">LingoFlow 可使用 Google、Microsoft、DeepL、DeepLX、DeepSeek、OpenAI、兼容接口或你自行配置的服务端点。具体接收方取决于当前启用的 Provider、功能和配置；词典及输入建议也可能使用你启用的 Bing 或 Youdao 服务。你应在使用前查看服务商自己的隐私政策、数据保留和费用条款。</span><span class="copy-en">Depending on the enabled provider, feature, and settings, LingoFlow can use Google, Microsoft, DeepL, DeepLX, DeepSeek, OpenAI, compatible APIs, or an endpoint you configure. Enabled Bing or Youdao services may also receive dictionary or suggestion queries. Review each provider's privacy, retention, and pricing terms before use.</span></p>
+        <p><span class="copy-zh">第三方服务如何留存、处理或进一步共享数据由该服务商控制，LingoFlow 无法替其作出保证。项目维护者不会通过 LingoFlow 服务器收到你的页面文本、字幕、API Key 或翻译结果。</span><span class="copy-en">The provider controls its own retention, processing, and further sharing practices; LingoFlow cannot make guarantees on its behalf. The project maintainers do not receive your webpage text, captions, API keys, or translations through a LingoFlow server.</span></p>
+
+        <h2><span class="copy-zh">存储与安全</span><span class="copy-en">Storage and security</span></h2>
+        <p><span class="copy-zh">设置、API Key 和网站规则保存在 <span class="platform-word">Chrome</span> 扩展的本地存储中；翻译缓存保存在浏览器本地 CacheStorage。扩展不声称对本地存储的 API Key 进行额外加密。请保护你的浏览器配置文件和设备，不要在截图、Issue 或日志中公开密钥。</span><span class="copy-en">Settings, API keys, and site rules are stored in the local extension storage for <span class="platform-word">Chrome</span>; translation cache entries use the browser's local CacheStorage. The extension does not claim to apply additional encryption to locally stored API keys. Protect your browser profile and device, and do not share keys in screenshots, issues, or logs.</span></p>
+
+        <h2><span class="copy-zh">你的选择与清除方式</span><span class="copy-en">Your choices and deletion</span></h2>
+        <ul>
+          <li><span class="copy-zh">你可以关闭网页翻译、划词翻译、字幕翻译或自动翻译规则。</span><span class="copy-en">You can turn off webpage, selection, subtitle, or automatic translation features.</span></li>
+          <li><span class="copy-zh">你可以在服务配置中更换 Provider、Endpoint 或删除 API Key。</span><span class="copy-en">You can change the provider or endpoint, or remove an API key in provider settings.</span></li>
+          <li><span class="copy-zh">你可以在“数据与缓存”设置中清除翻译缓存，也可以调整缓存期限和条目上限。</span><span class="copy-en">You can clear translation cache in Data and cache settings, and adjust its expiry and entry limit.</span></li>
+          <li><span class="copy-zh">你可以在浏览器扩展管理页移除 LingoFlow。第三方服务已经收到的数据，需按该服务商的规则另行处理。</span><span class="copy-en">You can remove LingoFlow from the browser's extensions page. Data already received by a third-party provider is subject to that provider's process.</span></li>
+        </ul>
+
+        <h2><span class="copy-zh">分析与日志</span><span class="copy-en">Analytics and logs</span></h2>
+        <p><span class="copy-zh">LingoFlow 扩展不包含用户行为分析、广告追踪、遥测或 LingoFlow 账号系统。诊断信息可能显示在本地浏览器开发者控制台，扩展不会将控制台日志发送给项目维护者。</span><span class="copy-en">The LingoFlow extension does not include user-behavior analytics, ad tracking, telemetry, or a LingoFlow account system. Diagnostic messages may appear in the local browser developer console; the extension does not send console logs to the project maintainers.</span></p>
+
+        <h2><span class="copy-zh">开源与联系</span><span class="copy-en">Open source and contact</span></h2>
+        <p><span class="copy-zh">你可以在 <a href="https://github.com/Guivyn/lingoflow">GitHub 源代码</a>中审阅当前实现。问题请通过 <a href="https://github.com/Guivyn/lingoflow/issues">GitHub Issues</a> 反馈；提交前请移除 API Key、私人文本和账号信息。</span><span class="copy-en">Review the implementation in the <a href="https://github.com/Guivyn/lingoflow">GitHub source repository</a>. For questions, use <a href="https://github.com/Guivyn/lingoflow/issues">GitHub Issues</a> and remove API keys, private text, and account details before submitting.</span></p>
+      </article>
+    </main>
+    <footer class="site-footer section-wrap"><a class="brand" href="../"><img src="../media/logo128.png" width="28" height="28" alt="" /><span>LingoFlow <span class="brand-cn">灵语</span></span></a><p><span class="copy-zh">隐私说明与当前扩展功能保持一致。</span><span class="copy-en">This policy describes the current extension behavior.</span></p><a href="https://github.com/Guivyn/lingoflow/issues"><span class="copy-zh">联系与反馈</span><span class="copy-en">Contact</span></a></footer>
+  </body>
+</html>

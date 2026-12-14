@@ -19,7 +19,28 @@ await syncDesignTokens(true);
 assert.equal(pkg.license, "GPL-3.0-only", "Package license metadata drift");
 const folder = path.join(root, "build/chrome");
 const archive = await readFile(path.join(root, "build/chrome.zip"));
+const edgeFolder = path.join(root, "build/edge");
+const edgeArchive = await readFile(path.join(root, "build/edge.zip"));
 const sha = (data) => createHash("sha256").update(data).digest("hex");
+const credentialPatterns = [
+  ["OpenAI or Anthropic API key", /\bsk-(?:proj-|ant-api\d{2}-)?[A-Za-z0-9_-]{32,}\b/],
+  ["Google API key", /\bAIza[0-9A-Za-z_-]{35}\b/],
+  ["AWS access key", /\bAKIA[0-9A-Z]{16}\b/],
+  ["GitHub token", /\b(?:gh[pousr]_[A-Za-z0-9_]{30,}|github_pat_[A-Za-z0-9_]{30,})\b/],
+  ["Slack token", /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/],
+];
+function assertNoSensitiveReleaseContent(entries, label) {
+  for (const [name, data] of entries) {
+    assert(
+      !/(^|\/)\.env(?:\.(?!example$).*)?$/i.test(name),
+      `${label} must not contain environment files: ${name}`
+    );
+    if (!/\.(?:[cm]?js|json|html|css|md|txt|ya?ml)$/i.test(name)) continue;
+    const text = data.toString("utf8");
+    for (const [credential, pattern] of credentialPatterns)
+      assert(!pattern.test(text), `${label} may contain a ${credential}: ${name}`);
+  }
+}
 const files = new Map();
 async function walk(directory, prefix = "", target = files) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -34,6 +55,13 @@ async function walk(directory, prefix = "", target = files) {
   }
 }
 await walk(folder);
+assertNoSensitiveReleaseContent(files, "Browser package");
+const edgeFiles = new Map();
+await walk(edgeFolder, "", edgeFiles);
+assert.equal(edgeFiles.size, files.size, "Edge package file count mismatch");
+for (const [name, data] of files)
+  assert(edgeFiles.get(name)?.equals(data), `Edge package content mismatch: ${name}`);
+assert(edgeArchive.equals(archive), "Edge ZIP must match the Chrome ZIP byte for byte");
 const manifest = JSON.parse(files.get("manifest.json").toString());
 assert.equal(manifest.version, pkg.version, "Built manifest version drift");
 assert.equal(manifest.manifest_version, 3);
@@ -226,7 +254,8 @@ function readZipEntries(archiveBytes, label, stripPrefix = "") {
 }
 
 // Read both ZIP central directories, not just the unpacked build folder.
-const zipFiles = readZipEntries(archive, "Chrome release ZIP", "chrome");
+const zipFiles = readZipEntries(archive, "Chrome release ZIP");
+assert(zipFiles.has("manifest.json"), "Chrome ZIP must place manifest.json at its root");
 assert.equal(zipFiles.size, files.size, "ZIP file count mismatch");
 for (const [name, data] of files)
   assert(zipFiles.get(name)?.equals(data), `ZIP content mismatch: ${name}`);
@@ -246,6 +275,7 @@ const sourceFiles = readZipEntries(
   "Corresponding Source ZIP",
   "corresponding-source"
 );
+assertNoSensitiveReleaseContent(sourceFiles, "Corresponding source archive");
 const sourceStage = new Map();
 await walk(path.join(root, "build/corresponding-source"), "", sourceStage);
 assert.equal(
@@ -273,8 +303,8 @@ for (const name of [
   "src/scripts/chrome-smoke.mjs",
   "src/scripts/release-preflight.mjs",
   "src/scripts/verify-release.mjs",
-  "docs/gpl-source-provision_v1.md",
-  "docs/release-process_v1.md",
+  "docs/gpl-source-provision.md",
+  "docs/release-standard.md",
 ]) {
   assert(sourceFiles.has(name), `Corresponding Source is missing ${name}`);
 }
@@ -310,6 +340,12 @@ const report = {
   pnpm: pnpmVersion,
   archive: "chrome.zip",
   sha256: archiveSha256,
+  edge: {
+    archive: "edge.zip",
+    sha256: sha(edgeArchive),
+    identicalTo: "chrome.zip",
+    fileCount: edgeFiles.size,
+  },
   fileCount: files.size,
   files: Object.fromEntries(
     [...files]
@@ -320,6 +356,10 @@ const report = {
 await writeFile(
   path.join(root, "build/chrome.zip.sha256"),
   `${archiveSha256}  chrome.zip\n`
+);
+await writeFile(
+  path.join(root, "build/edge.zip.sha256"),
+  `${sha(edgeArchive)}  edge.zip\n`
 );
 await writeFile(
   path.join(root, "build/release-report.json"),
