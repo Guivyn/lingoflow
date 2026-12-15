@@ -447,19 +447,39 @@ try {
       ),
     "onboarding language controls"
   );
-  await extensionSession.evaluate(`(() => {
+  const targetLanguageRectJson = await extensionSession.evaluate(`(() => {
     const selects = [...document.querySelectorAll('[role="combobox"]')];
     const target = selects[1];
-    if (!target) return false;
+    if (!target) return null;
     const rect = target.getBoundingClientRect();
-    target.dispatchEvent(new MouseEvent("mousedown", {
-      bubbles: true,
-      cancelable: true,
-      clientX: rect.x + 8,
-      clientY: rect.y + 8,
-    }));
-    return true;
+    return JSON.stringify({
+      x: rect.x + rect.width / 2,
+      y: rect.y + rect.height / 2,
+    });
   })()`);
+  const targetLanguageRect = targetLanguageRectJson
+    ? JSON.parse(targetLanguageRectJson)
+    : null;
+  assert(
+    targetLanguageRect,
+    `Target language control was not found: ${await extensionSession.evaluate(
+      `JSON.stringify({url: location.href, controls: [...document.querySelectorAll('[role="combobox"]')].map((item) => ({tag: item.tagName, text: item.textContent.trim(), display: getComputedStyle(item).display, rect: item.getBoundingClientRect().toJSON()})), body: document.body?.innerText?.slice(0, 800)})`
+    )}`
+  );
+  await extensionSession.send("Input.dispatchMouseEvent", {
+    type: "mousePressed",
+    x: targetLanguageRect.x,
+    y: targetLanguageRect.y,
+    button: "left",
+    clickCount: 1,
+  });
+  await extensionSession.send("Input.dispatchMouseEvent", {
+    type: "mouseReleased",
+    x: targetLanguageRect.x,
+    y: targetLanguageRect.y,
+    button: "left",
+    clickCount: 1,
+  });
   try {
     await waitFor(
       () =>
