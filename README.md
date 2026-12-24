@@ -6,9 +6,16 @@
   <img src="./assets/readme/hero.svg" width="100%" alt="LingoFlow 灵语：保留原文，随时对照译文。网页、划词与 YouTube 字幕。">
 </p>
 
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/nbpgdegeoknojoepckgojkomigbjacge"><img src="https://img.shields.io/badge/Chrome%20Web%20Store-v2.1.0-4285F4?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome Web Store"></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/ffilimokbadgomhmjipmgkkliamejndh"><img src="https://img.shields.io/badge/Edge%20Add--ons-v2.1.0-0078D7?style=flat-square&logo=microsoftedge&logoColor=white" alt="Microsoft Edge Add-ons"></a>
+  <a href="https://github.com/Guivyn/lingoflow/releases/latest"><img src="https://img.shields.io/badge/GitHub%20Releases-v2.1.0-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub Releases"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0"></a>
+</p>
+
 **一款开源的 Chromium 双语阅读扩展。** 在网页中直接对照原文与译文，也支持选中文字、悬停段落和 YouTube 双语字幕。
 
-[查看已发布安装包 →](https://github.com/Guivyn/lingoflow/releases/latest) · [源代码](https://github.com/Guivyn/lingoflow) · [产品官网（Pages 部署后可用）](https://guivyn.github.io/lingoflow/) · [交互 Demo](https://guivyn.github.io/lingoflow/demo/) · [使用指南](https://guivyn.github.io/lingoflow/guide/) · [隐私政策](https://guivyn.github.io/lingoflow/privacy/?platform=chrome) · [反馈问题](https://github.com/Guivyn/lingoflow/issues)
+[Chrome 商店安装](https://chromewebstore.google.com/detail/nbpgdegeoknojoepckgojkomigbjacge) · [Edge 商店安装](https://microsoftedge.microsoft.com/addons/detail/ffilimokbadgomhmjipmgkkliamejndh) · [GitHub Releases](https://github.com/Guivyn/lingoflow/releases/latest) · [源代码](https://github.com/Guivyn/lingoflow) · [产品官网](https://guivyn.github.io/lingoflow/) · [交互 Demo](https://guivyn.github.io/lingoflow/demo/) · [使用指南](https://guivyn.github.io/lingoflow/guide/) · [隐私政策](https://guivyn.github.io/lingoflow/privacy/?platform=chrome) · [反馈问题](https://github.com/Guivyn/lingoflow/issues)
 
 ## 按你的阅读习惯设置
 
@@ -32,14 +39,23 @@
 
 动图由真实界面截图组成，展示预制内容与产品组件，不代表实时 Provider 翻译过程。
 
-## 从一页外文开始
+## 从一页外文开始（v2.1.0 核心能力）
 
-- **整页阅读**：可见内容优先，流式接口逐步显示译文，保留原文对照。
-- **随手查词**：选中或悬停文字，在当前页面查看翻译，也支持词典查询与输入联想。
-- **跟上视频**：YouTube 双语字幕，支持分句与样式设置；AI 分句是可选增强。[字幕实现](docs/youtube-translation.md)
+- **双语网页翻译**：可见内容优先，保留原文对照，支持流式翻译逐步显示译文。
+- **划词与悬停翻译**：选中或悬停文字，在当前页面查看翻译，也支持词典查询与输入联想。
+- **YouTube 双语字幕**：支持分句、字幕调度与样式设置；AI 分句为可选增强。[字幕实现](docs/youtube-translation.md)
 - **设好默认行为**：网站规则、动态页面监听与可选的自动翻译，适配不同站点。[自动翻译说明](docs/auto-translation.md)
 
 ## 安装，开始阅读
+
+### 官方应用商店（推荐）
+
+| 平台 | 状态 | 直达链接 | 标识 |
+| --- | --- | --- | --- |
+| **Chrome Web Store** | 已发布（公开） | [安装 LingoFlow](https://chromewebstore.google.com/detail/nbpgdegeoknojoepckgojkomigbjacge) | Extension ID: `nbpgdegeoknojoepckgojkomigbjacge` |
+| **Microsoft Edge Add-ons** | 已发布（v2.1.0 Live） | [安装 LingoFlow](https://microsoftedge.microsoft.com/addons/detail/ffilimokbadgomhmjipmgkkliamejndh) | Store ID: `0RDCKH0BVC4K` · CRX ID: `ffilimokbadgomhmjipmgkkliamejndh` |
+
+### 手动安装（GitHub Releases 备选）
 
 1. 下载 [最新版 Release](https://github.com/Guivyn/lingoflow/releases/latest) 中的 <code>chrome.zip</code> 并解压。
 2. Chrome 打开 <code>chrome://extensions</code>，Edge 打开 <code>edge://extensions</code>，启用“开发者模式”并点击“加载已解压的扩展程序”。
@@ -53,7 +69,7 @@
 
 请求支持后台取消、并发上限和按错误类型重试。缓存区分有效配置与完整上下文，读取时执行有效期和条目数量限制。通用设置、网站规则和悬浮按钮使用统一的保存失败反馈。
 
-详细说明见 [缓存策略](docs/cache-policy.md)、[模拟服务性能基线](docs/performance/README.md) 与 [上游兼容范围](docs/upstream-compatibility.md)。性能数据来自模拟服务，不代表真实接口提速。本版本未包含本地 AI、音频转写、PDF/EPUB/图片翻译及服务插件运行时。
+详细说明见 [缓存策略](docs/cache-policy.md)、[模拟服务性能基线](docs/performance/README.md) 与 [上游兼容范围](docs/upstream-compatibility.md)。性能数据来自模拟服务，不代表真实接口提速。当前 **v2.1.0** 尚未包含本地 AI、音频转写、PDF/EPUB/图片翻译及服务插件运行时；后续版本（v2.2+）将按计划逐步评估，不代表已上线功能。
 
 当前版本改进见 [Release 说明](https://github.com/Guivyn/lingoflow/releases/latest)。大版本升级沿用现有存储命名空间，保留已有本地配置和规则。
 
@@ -78,8 +94,9 @@
 
 - 扩展需要 `<all_urls>` 权限，才能读取并在任意网页中插入双语译文；`storage`、`scripting` 和右键菜单权限分别用于配置保存、页面注入和上下文操作。
 - `tts` 用于用户触发的朗读；`declarativeNetRequest` 与 `declarativeNetRequestWithHostAccess` 用于用户配置的网站兼容规则。完整用途见[权限说明](docs/store/permissions-and-privacy.md)。
-- 翻译文本、选中文本、字幕及可选上下文会发送给当前功能所配置的服务。服务商各自控制数据保留；本地设置、API Key 和翻译缓存由浏览器管理。
-- [隐私政策](https://guivyn.github.io/lingoflow/privacy/?platform=chrome)说明数据流和清除方式。请勿把 API Key 放进截图、Issue 或日志中。
+- **自定义 AI Provider 与本地存储**：支持配置自定义 AI Provider、API Endpoint 与 API Key。所有配置、网站规则、API Key 与翻译缓存均保存在浏览器本地存储（`storage` / `CacheStorage`）中，不含 LingoFlow 账号体系或遥测后端。
+- 翻译文本、选中文本、字幕及可选上下文仅在触发相应功能时发送给当前所配置的服务。服务商各自控制数据保留。
+- 详见仓库内 [权限与隐私说明](docs/store/permissions-and-privacy.md) 以及在线隐私政策（[Chrome](https://guivyn.github.io/lingoflow/privacy/?platform=chrome) · [Edge](https://guivyn.github.io/lingoflow/privacy/?platform=edge)）。请勿把 API Key 放进截图、Issue 或日志中。
 
 ## 开发
 
