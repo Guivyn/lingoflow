@@ -23,6 +23,17 @@
   <a href="https://github.com/Guivyn/lingoflow">GitHub</a>
 </p>
 
+## Why LingoFlow
+
+Instead of locking bilingual reading behind closed-source subscriptions or opaque proxies, LingoFlow focuses on openness, reading flow, and engineering transparency:
+
+| Dimension | How LingoFlow approaches it |
+| --- | --- |
+| **Open & local-first** | 100% open source (GPL-3.0) with no account system, subscription wall, proxy backend, or telemetry; settings, API keys, and cache stay in your browser |
+| **Ready out of the box, deeply customizable** | Works immediately with the default built-in endpoint; scales up to custom AI Providers, streaming, batch aggregation, context memory, prompts, and hooks |
+| **Built for real reading flow** | Viewport-first webpage translation with progressive streaming; YouTube bilingual subtitles with dedicated caption scheduling and optional AI segmentation |
+| **Transparent & auditable** | Byte-identical Manifest V3 packages for Chrome and Edge with SHA-256 checksums, corresponding source archives, and clearly documented limits |
+
 ## Core features (v2.1.0)
 
 - **Bilingual webpage translation.** Visible content takes priority; streaming providers display translations progressively while keeping the original text available.

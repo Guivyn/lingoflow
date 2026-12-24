@@ -13,7 +13,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0"></a>
 </p>
 
-**一款开源的 Chromium 双语阅读扩展。** 在网页中直接对照原文与译文，也支持选中文字、悬停段落和 YouTube 双语字幕。
+**一款开源的 Chromium 双语阅读扩展。** 在网页中直接对照原文与译文，翻译选中文字、悬停段落和 YouTube 双语字幕。
 
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/nbpgdegeoknojoepckgojkomigbjacge">Chrome 商店</a> ·
@@ -22,6 +22,17 @@
   <a href="https://guivyn.github.io/lingoflow/">官网</a> ·
   <a href="https://github.com/Guivyn/lingoflow">GitHub</a>
 </p>
+
+## 为什么选择 LingoFlow
+
+市面上有不少双语翻译插件，LingoFlow 专注把「开源可控、阅读体验、工程透明度」做到实处：
+
+| 维度 | LingoFlow 的做法 |
+| --- | --- |
+| **开源无绑定** | GPL-3.0 完全开源，无账号体系、无订阅墙、无自建中转与遥测；配置、API Key 与缓存全部留在浏览器本地 |
+| **零门槛与高可控兼得** | 默认内置端点开箱即试；同时支持自定义 AI Provider、流式输出、批处理聚合、上下文记忆、Prompt 与 Hook |
+| **面向阅读的调度体验** | 网页翻译采用可见区域优先 + 流式渐进渲染；YouTube 双语字幕支持独立字幕调度与可选 AI 分句 |
+| **透明可审计** | Chrome / Edge 双端使用字节完全相同的 Manifest V3 包，附带 SHA-256 校验与对应源码归档，性能基线与能力边界公开可查 |
 
 ## 核心能力（v2.1.0）
 
@@ -58,40 +69,40 @@
 
 ### 官方应用商店（推荐）
 
-| 平台 | 状态 | 直达链接 | 标识 |
-| --- | --- | --- | --- |
-| **Chrome Web Store** | 已发布（公开） | [安装 LingoFlow](https://chromewebstore.google.com/detail/nbpgdegeoknojoepckgojkomigbjacge) | Extension ID: `nbpgdegeoknojoepckgojkomigbjacge` |
+| 平台                       | 状态                  | 直达链接                                                                                             | 标识                                                                  |
+| -------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **Chrome Web Store**       | 已发布（公开）        | [安装 LingoFlow](https://chromewebstore.google.com/detail/nbpgdegeoknojoepckgojkomigbjacge)          | Extension ID: `nbpgdegeoknojoepckgojkomigbjacge`                      |
 | **Microsoft Edge Add-ons** | 已发布（v2.1.0 Live） | [安装 LingoFlow](https://microsoftedge.microsoft.com/addons/detail/ffilimokbadgomhmjipmgkkliamejndh) | Store ID: `0RDCKH0BVC4K` · CRX ID: `ffilimokbadgomhmjipmgkkliamejndh` |
 
 <details>
   <summary>手动安装（GitHub Releases）与首次引导 / 升级说明</summary>
 
-  1. 下载 [最新版 Release](https://github.com/Guivyn/lingoflow/releases/latest) 中的 <code>chrome.zip</code> 并解压。
-  2. Chrome 打开 <code>chrome://extensions</code>，Edge 打开 <code>edge://extensions</code>，启用“开发者模式”并点击“加载已解压的扩展程序”。
-  3. 选择解压目录。打开外文网页，点击扩展图标，或按 <code>Alt+S</code> 开始翻译。
+1. 下载 [最新版 Release](https://github.com/Guivyn/lingoflow/releases/latest) 中的 <code>chrome.zip</code> 并解压。
+2. Chrome 打开 <code>chrome://extensions</code>，Edge 打开 <code>edge://extensions</code>，启用“开发者模式”并点击“加载已解压的扩展程序”。
+3. 选择解压目录。打开外文网页，点击扩展图标，或按 <code>Alt+S</code> 开始翻译。
 
-  首次安装会打开“快速开始”，用于设置原文和目标语言。AI 服务配置可以跳过；只有点击“读取模型”“测试连接”或试译示例时才会发出请求。完成或跳过引导后即可正常使用，之后可在设置页侧栏重新打开“快速开始”。已有安装升级时不会被强制带入引导。
+首次安装会打开“快速开始”，用于设置原文和目标语言。AI 服务配置可以跳过；只有点击“读取模型”“测试连接”或试译示例时才会发出请求。完成或跳过引导后即可正常使用，之后可在设置页侧栏重新打开“快速开始”。已有安装升级时不会被强制带入引导。
 
-  默认配置使用 Microsoft 内置端点，可先直接试用；其他服务可能需要 API Key 或 Endpoint。更新已有安装时，将文件覆盖到原扩展目录，再重新加载原扩展条目。
+默认配置使用 Microsoft 内置端点，可先直接试用；其他服务可能需要 API Key 或 Endpoint。更新已有安装时，将文件覆盖到原扩展目录，再重新加载原扩展条目。
 
 </details>
 
 ## 翻译引擎与配置
 
-| 引擎类型 | 代表服务 | 流式输出 / 上下文 / Hook |
-| --- | --- | --- |
-| **机器翻译** | Google、Microsoft、DeepL、DeepLX | 标准请求翻译，开箱即用 |
-| **AI 翻译** | DeepSeek、OpenAI、Custom | 可按接口能力启用流式输出、批处理聚合、上下文记忆、Prompt 与 Hook |
+| 引擎类型     | 代表服务                         | 流式输出 / 上下文 / Hook                                         |
+| ------------ | -------------------------------- | ---------------------------------------------------------------- |
+| **机器翻译** | Google、Microsoft、DeepL、DeepLX | 标准请求翻译，开箱即用                                           |
+| **AI 翻译**  | DeepSeek、OpenAI、Custom         | 可按接口能力启用流式输出、批处理聚合、上下文记忆、Prompt 与 Hook |
 
 自定义翻译接口接入与 Hook 说明见 [自定义 API](docs/custom-api.md)，界面规范见 [设计系统](docs/DESIGN.md)。
 
 ## 快捷键
 
-| Chromium 全局快捷键 | 作用 |
-| --- | --- |
-| `Alt+K` | 打开扩展弹窗 |
-| `Alt+S` | 切换整页翻译 |
-| `Alt+C` | 切换译文样式 |
+| Chromium 全局快捷键 | 作用         |
+| ------------------- | ------------ |
+| `Alt+K`             | 打开扩展弹窗 |
+| `Alt+S`             | 切换整页翻译 |
+| `Alt+C`             | 切换译文样式 |
 
 <sub>全局快捷键以 `chrome://extensions/shortcuts` 为准；页面级与划词快捷键可在扩展设置中自定义。</sub>
 
@@ -100,11 +111,11 @@
 <details>
   <summary>展开查看缓存策略、性能基线与版本边界</summary>
 
-  请求支持后台取消、并发上限和按错误类型重试。缓存区分有效配置与完整上下文，读取时执行有效期和条目数量限制。通用设置、网站规则和悬浮按钮使用统一的保存失败反馈。
+请求支持后台取消、并发上限和按错误类型重试。缓存区分有效配置与完整上下文，读取时执行有效期和条目数量限制。通用设置、网站规则和悬浮按钮使用统一的保存失败反馈。
 
-  详细说明见 [缓存策略](docs/cache-policy.md)、[模拟服务性能基线](docs/performance/README.md) 与 [上游兼容范围](docs/upstream-compatibility.md)。性能数据来自模拟服务，不代表真实接口提速。当前 **v2.1.0** 尚未包含本地 AI、音频转写、PDF/EPUB/图片翻译及服务插件运行时；后续版本（v2.2+）将按计划逐步评估，不代表已上线功能。
+详细说明见 [缓存策略](docs/cache-policy.md)、[模拟服务性能基线](docs/performance/README.md) 与 [上游兼容范围](docs/upstream-compatibility.md)。性能数据来自模拟服务，不代表真实接口提速。当前 **v2.1.0** 尚未包含本地 AI、音频转写、PDF/EPUB/图片翻译及服务插件运行时；后续版本（v2.2+）将按计划逐步评估，不代表已上线功能。
 
-  当前版本改进见 [Release 说明](https://github.com/Guivyn/lingoflow/releases/latest)。大版本升级沿用现有存储命名空间，保留已有本地配置和规则。
+当前版本改进见 [Release 说明](https://github.com/Guivyn/lingoflow/releases/latest)。大版本升级沿用现有存储命名空间，保留已有本地配置和规则。
 
 </details>
 
@@ -118,7 +129,9 @@
 ## 开发
 
 <!-- release-standard:start -->
+
 **v2.1.0** · Node.js **22** · pnpm **11.18.0**
+
 <!-- release-standard:end -->
 
 工具链以 [`.nvmrc`](.nvmrc) 和 [`.pnpm-version`](.pnpm-version) 为准。参见 [交付规范](docs/release-standard.md)。
@@ -126,22 +139,22 @@
 <details>
   <summary>展开查看本地开发、构建与发布说明</summary>
 
-  ```bash
-  git clone https://github.com/Guivyn/lingoflow.git
-  cd lingoflow
-  pnpm install
-  pnpm start        # 本地开发，入口为 Options 设置页
-  pnpm test         # 单元测试
-  pnpm test:ci      # 单次、非交互测试
-  pnpm lint         # ESLint
-  pnpm build        # 构建 Chrome 扩展，产物输出到 build/chrome/
-  pnpm site:build   # 构建 GitHub Pages 静态站点到 build/site/
-  pnpm site:preview # 本地预览静态站点
-  ```
+```bash
+git clone https://github.com/Guivyn/lingoflow.git
+cd lingoflow
+pnpm install
+pnpm start        # 本地开发，入口为 Options 设置页
+pnpm test         # 单元测试
+pnpm test:ci      # 单次、非交互测试
+pnpm lint         # ESLint
+pnpm build        # 构建 Chrome 扩展，产物输出到 build/chrome/
+pnpm site:build   # 构建 GitHub Pages 静态站点到 build/site/
+pnpm site:preview # 本地预览静态站点
+```
 
-  构建后在 Chrome 中加载 `build/chrome/`。运行 `pnpm build+zip` 生成 `build/chrome.zip`、字节完全相同的 `build/edge.zip`、两个 SHA-256 校验文件与构建报告。[CI](https://github.com/Guivyn/lingoflow/actions/workflows/ci.yml) 执行检查并保留构建产物。
+构建后在 Chrome 中加载 `build/chrome/`。运行 `pnpm build+zip` 生成 `build/chrome.zip`、字节完全相同的 `build/edge.zip`、两个 SHA-256 校验文件与构建报告。[CI](https://github.com/Guivyn/lingoflow/actions/workflows/ci.yml) 执行检查并保留构建产物。
 
-  Edge 使用相同的 Manifest V3 包。商店描述、权限理由、截图和提交流程见 [`docs/store/`](docs/store/)。GitHub Pages 由仓库所有者手动运行 Actions 工作流发布；在线 Demo 使用预先准备的译文，不调用模型或扩展 API。
+Edge 使用相同的 Manifest V3 包。商店描述、权限理由、截图和提交流程见 [`docs/store/`](docs/store/)。GitHub Pages 由仓库所有者手动运行 Actions 工作流发布；在线 Demo 使用预先准备的译文，不调用模型或扩展 API。
 
 </details>
 
