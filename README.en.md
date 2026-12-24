@@ -25,49 +25,37 @@
 
 ## Why LingoFlow
 
-Instead of locking bilingual reading behind closed-source subscriptions or opaque proxies, LingoFlow focuses on openness, reading flow, and engineering transparency:
-
 | Dimension | How LingoFlow approaches it |
 | --- | --- |
 | **Open & local-first** | 100% open source (GPL-3.0) with no account system, subscription wall, proxy backend, or telemetry; settings, API keys, and cache stay in your browser |
 | **Ready out of the box, deeply customizable** | Works immediately with the default built-in endpoint; scales up to custom AI Providers, streaming, batch aggregation, context memory, prompts, and hooks |
 | **Built for real reading flow** | Viewport-first webpage translation with progressive streaming; YouTube bilingual subtitles with dedicated caption scheduling and optional AI segmentation |
-| **Transparent & auditable** | Byte-identical Manifest V3 packages for Chrome and Edge with SHA-256 checksums, corresponding source archives, and clearly documented limits |
+| **Transparent & auditable** | Byte-identical Manifest V3 packages for Chrome and Edge with SHA-256 checksums and corresponding source archives |
 
 ## Core features (v2.1.0)
 
-- **Bilingual webpage translation.** Visible content takes priority; streaming providers display translations progressively while keeping the original text available.
-- **Selection and hover lookup.** Translate selections or hovered paragraphs without leaving the page, with dictionary lookup and input suggestions.
-- **YouTube bilingual subtitles.** Supports sentence splitting, subtitle scheduling, and custom styles; AI-assisted segmentation is optional. [How subtitles work](docs/youtube-translation.md)
-- **Set your defaults.** Website rules, dynamic-page observation, and optional automatic translation adapt the behavior to each site. [Automatic translation](docs/auto-translation.md) · [User guide](https://guivyn.github.io/lingoflow/guide/)
+- **Bilingual webpage translation:** Visible content takes priority with progressive streaming while keeping the original text alongside.
+- **Selection & hover lookup:** Instant in-page translation with dictionary lookup and input suggestions.
+- **YouTube bilingual subtitles:** Sentence splitting, caption scheduling, and custom styles; AI segmentation is optional. [How subtitles work](docs/youtube-translation.md)
+- **Site rules & auto-translation:** Dynamic-page observation and per-site defaults. [Automatic translation](docs/auto-translation.md) · [User guide](https://guivyn.github.io/lingoflow/guide/)
 
 ## Interface preview
 
 ### Workflow preview
 
-![LingoFlow interface preview cycling through page styles, selection lookup, captions, onboarding, and provider settings; translation text is prepared sample content](assets/store/product-preview.gif)
+<p align="center">
+  <img src="./assets/store/product-preview.gif" width="100%" alt="LingoFlow interface preview cycling through page styles, selection lookup, captions, onboarding, and provider settings; translation text is prepared sample content">
+</p>
 
 <sub>This GIF cycles through real interface screenshots. Its translations are prepared samples, not a live Provider recording.</sub>
 
-### Settings center
-
-Choose your languages and provider, then switch between bilingual and translation-only display. Advanced controls expand when you need them.
+### Light & dark theme
 
 <p align="center">
-  <img src="./assets/readme/screenshots/settings-light.png" width="100%" alt="LingoFlow settings: language, provider, display mode, and floating-button controls. Interface shown in Chinese.">
+  <img src="./assets/readme/screenshots/settings-light-dark-en.png" width="100%" alt="LingoFlow settings in light and dark themes side by side.">
 </p>
 
-<details>
-  <summary>View dark theme screenshot</summary>
-
-  <p align="center">
-    <img src="./assets/readme/screenshots/settings-dark.png" width="100%" alt="LingoFlow settings in dark mode. Interface shown in Chinese.">
-  </p>
-</details>
-
-## Install and start reading
-
-### Official browser stores (recommended)
+## Install
 
 | Platform | Status | Direct link | Identifiers |
 | --- | --- | --- | --- |
@@ -77,28 +65,22 @@ Choose your languages and provider, then switch between bilingual and translatio
 <details>
   <summary>Manual installation (GitHub Releases) &amp; first-run / upgrade notes</summary>
 
-  1. Download <code>chrome.zip</code> from the [latest release](https://github.com/Guivyn/lingoflow/releases/latest) and unzip it.
-  2. Open <code>chrome://extensions</code> in Chrome or <code>edge://extensions</code> in Edge, enable **Developer mode**, and choose **Load unpacked**.
-  3. Select the extracted directory. Open a foreign-language page and click the extension icon, or press <code>Alt+S</code>.
+1. Download `chrome.zip` from the [latest release](https://github.com/Guivyn/lingoflow/releases/latest) and unzip it.
+2. Open `chrome://extensions` in Chrome (or `edge://extensions` in Edge), enable **Developer mode**, and click **Load unpacked**.
+3. Select the extracted directory, open a foreign-language page, and click the extension icon or press `Alt+S`.
 
-  On first install, LingoFlow opens **Quick start** to set the source and target languages. AI service setup is optional. Requests are sent only when you click **Load models**, **Test connection**, or translate the example. You can use the extension after completing or skipping the guide, and reopen it from the Options sidebar. Existing installations are not forced into onboarding after an update.
-
-  The default configuration uses Microsoft's built-in endpoint. Other providers may require an API key or endpoint. To update an existing installation, replace the files in its original directory and reload that extension entry.
+First install opens **Quick start** (optional/skippable); the default Microsoft built-in endpoint works out of the box. When updating manually, replace files in the original directory and reload — local settings and rules are preserved.
 
 </details>
 
-## Engines and configuration
+## Engines & shortcuts
 
-| Engine type | Representative services | Streaming / context / hook support |
+| Engine type | Representative services | Capabilities |
 | --- | --- | --- |
 | **Machine translation** | Google, Microsoft, DeepL, DeepLX | Standard request translation, ready out of the box |
-| **AI translation** | DeepSeek, OpenAI, Custom | Streaming, batch aggregation, context, prompts, and hooks where supported by the selected interface |
+| **AI translation** | DeepSeek, OpenAI, Custom | Streaming, batch aggregation, context memory, prompts, and hooks ([Custom API](docs/custom-api.md)) |
 
-See [custom API setup](docs/custom-api.md) for custom endpoints and hooks, and the [design system](docs/DESIGN.md) for interface conventions.
-
-## Shortcuts
-
-| Chromium global shortcut | Action |
+| Global shortcut | Action |
 | --- | --- |
 | `Alt+K` | Open the extension popup |
 | `Alt+S` | Toggle whole-page translation |
@@ -106,64 +88,43 @@ See [custom API setup](docs/custom-api.md) for custom endpoints and hooks, and t
 
 <sub>Active global bindings are shown in `chrome://extensions/shortcuts`; page-level and selection shortcuts can be customized in settings.</sub>
 
-## Reliability and compatibility
+## Permissions & privacy
 
-<details>
-  <summary>Expand cache policy, performance baseline &amp; version boundaries</summary>
+- **Local-first:** Supports custom AI Providers, endpoints, and API keys. All settings, rules, API keys, and caches stay in local browser storage (`storage` / `CacheStorage`), with no account system or telemetry backend.
+- **On-demand transmission:** Text/captions are sent only when triggered to your configured provider. Never post API keys in screenshots, Issues, or logs.
+- See the in-repo [permissions and privacy disclosure](docs/store/permissions-and-privacy.md) and online privacy policy ([Chrome](https://guivyn.github.io/lingoflow/privacy/?platform=chrome) · [Edge](https://guivyn.github.io/lingoflow/privacy/?platform=edge)).
 
-  Requests support background cancellation, bounded concurrency, and error-aware retries. Cache identities account for effective configuration and full context; expiry and entry limits are enforced. Settings, website rules, and floating-button preferences share save-failure feedback.
-
-  See the [cache policy](docs/cache-policy.md), [simulated-service performance baseline](docs/performance/README.md), and [upstream compatibility](docs/upstream-compatibility.md). Performance measurements use a simulated service and do not establish real-provider speed gains. In **v2.1.0**, local AI, audio transcription, PDF/EPUB/image translation, and plugin runtimes are not included; future v2.2+ ideas are planned cautiously and are not shipped features.
-
-  Latest version: [Release notes](https://github.com/Guivyn/lingoflow/releases/latest). Existing local settings and rules retain their storage namespace across the major-version upgrade.
-
-</details>
-
-## Permissions and privacy
-
-- **Required permissions:** LingoFlow requests `<all_urls>` to run reading features on pages where you choose to use them. `storage`, `scripting`, `contextMenus`, `tts`, and the DNR permissions support settings, page actions, speech, and user-configured site rules.
-- **Custom AI Provider and local storage:** Supports custom AI Providers, endpoints, and API keys. All settings, site rules, API keys, and translation caches are stored locally in the browser (`storage` / `CacheStorage`), with no LingoFlow account system or telemetry backend.
-- **Data flow:** Translation text, selected text, captions, and optional context are sent only when triggered to the provider configured for that feature. Each provider controls its own retention and processing. Do not post API keys in screenshots, Issues, or logs.
-- See the in-repo [permissions and privacy disclosure](docs/store/permissions-and-privacy.md) and the online privacy policy ([Chrome](https://guivyn.github.io/lingoflow/privacy/?platform=chrome) · [Edge](https://guivyn.github.io/lingoflow/privacy/?platform=edge)).
-
-## Development
+## Development & details
 
 <!-- release-standard:start -->
+
 **v2.1.0** · Node.js **22** · pnpm **11.18.0**
+
 <!-- release-standard:end -->
 
-The toolchain is defined by [`.nvmrc`](.nvmrc) and [`.pnpm-version`](.pnpm-version). See the [release standard](docs/release-standard.md).
-
 <details>
-  <summary>Expand local development, build &amp; release instructions</summary>
+  <summary>Expand local development, build &amp; scope details</summary>
 
-  ```bash
-  git clone https://github.com/Guivyn/lingoflow.git
-  cd lingoflow
-  pnpm install
-  pnpm start        # local development, starting at the Options page
-  pnpm test         # unit tests
-  pnpm test:ci      # one non-interactive test run
-  pnpm lint         # ESLint
-  pnpm build        # build the Chrome extension into build/chrome/
-  pnpm site:build   # build the GitHub Pages site into build/site/
-  pnpm site:preview # preview the static site locally
-  ```
+```bash
+git clone https://github.com/Guivyn/lingoflow.git
+cd lingoflow
+pnpm install
+pnpm start        # local development (Options page)
+pnpm test:ci      # single non-interactive test run
+pnpm lint         # ESLint
+pnpm build        # build extension into build/chrome/
+pnpm build+zip    # build chrome.zip / edge.zip, SHA-256 & report
+pnpm site:build   # build GitHub Pages site
+```
 
-  Load `build/chrome/` in Chrome after building. Run `pnpm build+zip` to produce `build/chrome.zip`, the byte-identical `build/edge.zip`, both SHA-256 checksums, and a build report. [CI](https://github.com/Guivyn/lingoflow/actions/workflows/ci.yml) runs the checks and retains build artifacts.
-
-  Edge uses the same Manifest V3 package. The online demo uses prepared translations and does not call a model or browser extension APIs. Store copy, permission notes, screenshots, and account-owner steps are in [`docs/store/`](docs/store/).
+- Toolchain is defined by [`.nvmrc`](.nvmrc) / [`.pnpm-version`](.pnpm-version); see [release standard](docs/release-standard.md) and [CI](https://github.com/Guivyn/lingoflow/actions/workflows/ci.yml).
+- Reliability & boundaries: supports background cancellation, bounded concurrency, error-aware retries, and context-aware caching. See [cache policy](docs/cache-policy.md), [simulated-service performance baseline](docs/performance/README.md), [upstream compatibility](docs/upstream-compatibility.md), and [design system](docs/DESIGN.md).
+- In **v2.1.0**, local AI, audio transcription, PDF/EPUB/image translation, and plugin runtimes are not included (future versions evaluated cautiously).
 
 </details>
 
-## Contributing
+## Contributing, acknowledgements & license
 
-- [Report a bug](https://github.com/Guivyn/lingoflow/issues/new?template=bug_report.md) · [Request a feature](https://github.com/Guivyn/lingoflow/issues/new?template=feature_request.md) · [Issues](https://github.com/Guivyn/lingoflow/issues)
-
-## Acknowledgements
-
-LingoFlow is based on [fishjar/kiss-translator](https://github.com/fishjar/kiss-translator) and distributed under GPL-3.0-only. The page scanner, rule matching, translation renderer, YouTube subtitle pipeline, and UI design system include independent improvements. The extension ZIP includes the corresponding source archive; see the [source provision notes](docs/gpl-source-provision.md).
-
-## License
-
-[GPL-3.0](LICENSE)
+- **Feedback:** [Report a bug](https://github.com/Guivyn/lingoflow/issues/new?template=bug_report.md) · [Request a feature](https://github.com/Guivyn/lingoflow/issues/new?template=feature_request.md) · [Issues](https://github.com/Guivyn/lingoflow/issues)
+- **Acknowledgements:** Based on [fishjar/kiss-translator](https://github.com/fishjar/kiss-translator) with independent improvements to page scanning, rule matching, rendering, YouTube subtitle pipeline, and UI design system; extension ZIPs include the corresponding source archive ([source provision notes](docs/gpl-source-provision.md)).
+- **License:** [GPL-3.0](LICENSE)
