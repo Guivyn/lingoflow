@@ -18,6 +18,8 @@ import { buildDocContext } from "../context/ContextBuilder";
 export const buildSystemPrompt = ({
   systemPrompt,
   tone,
+  glossary = "",
+  scenarioPrompt = "",
   from,
   to,
   fromLang,
@@ -27,24 +29,35 @@ export const buildSystemPrompt = ({
 }) => {
   const { title, description, summary, context } =
     buildDocContext(docInfo);
-  return String(systemPrompt || "")
+  const raw = String(systemPrompt || "");
+  const hasGlossaryPlaceholder = raw.includes("{{glossary}}");
+  let result = raw
     .replaceAll(INPUT_PLACE_TITLE, title)
     .replaceAll(INPUT_PLACE_DESCRIPTION, description)
     .replaceAll(INPUT_PLACE_SUMMARY, summary)
     .replaceAll(INPUT_PLACE_CONTEXT, context)
     .replaceAll(INPUT_PLACE_TONE, tone)
-    .replaceAll("{{glossary}}", "")
+    .replaceAll("{{glossary}}", glossary || "")
     .replaceAll(INPUT_PLACE_FROM, from)
     .replaceAll(INPUT_PLACE_TO, to)
     .replaceAll(INPUT_PLACE_FROM_LANG, fromLang)
     .replaceAll(INPUT_PLACE_TO_LANG, toLang)
     .replaceAll(INPUT_PLACE_TEXT, texts[0]);
+
+  if (scenarioPrompt) {
+    result = result ? `${result}\n\n${scenarioPrompt}` : scenarioPrompt;
+  }
+  if (glossary && !hasGlossaryPlaceholder) {
+    result = result ? `${result}\n\n${glossary}` : glossary;
+  }
+  return result;
 };
 
 export const buildUserPrompt = ({
   nobatchUserPrompt,
   useBatchFetch,
   tone,
+  glossary = "",
   from,
   to,
   fromLang,
@@ -75,7 +88,7 @@ export const buildUserPrompt = ({
     .replaceAll(INPUT_PLACE_SUMMARY, summary)
     .replaceAll(INPUT_PLACE_CONTEXT, context)
     .replaceAll(INPUT_PLACE_TONE, tone)
-    .replaceAll("{{glossary}}", "")
+    .replaceAll("{{glossary}}", glossary || "")
     .replaceAll(INPUT_PLACE_FROM, from)
     .replaceAll(INPUT_PLACE_TO, to)
     .replaceAll(INPUT_PLACE_FROM_LANG, fromLang)
@@ -87,6 +100,8 @@ export const buildUserPrompt = ({
 export const buildSubtitleSystemPrompt = ({
   subtitlePrompt,
   tone,
+  glossary = "",
+  scenarioPrompt = "",
   from,
   to,
   fromLang,
@@ -94,16 +109,26 @@ export const buildSubtitleSystemPrompt = ({
   docInfo,
 }) => {
   const { title, description, summary } = buildDocContext(docInfo);
-  return String(subtitlePrompt || "")
+  const raw = String(subtitlePrompt || "");
+  const hasGlossaryPlaceholder = raw.includes("{{glossary}}");
+  let result = raw
     .replaceAll(INPUT_PLACE_TITLE, title)
     .replaceAll(INPUT_PLACE_DESCRIPTION, description)
     .replaceAll(INPUT_PLACE_SUMMARY, summary)
     .replaceAll(INPUT_PLACE_TONE, tone)
-    .replaceAll("{{glossary}}", "")
+    .replaceAll("{{glossary}}", glossary || "")
     .replaceAll(INPUT_PLACE_FROM, from)
     .replaceAll(INPUT_PLACE_TO, to)
     .replaceAll(INPUT_PLACE_FROM_LANG, fromLang)
     .replaceAll(INPUT_PLACE_TO_LANG, toLang);
+
+  if (scenarioPrompt) {
+    result = result ? `${result}\n\n${scenarioPrompt}` : scenarioPrompt;
+  }
+  if (glossary && !hasGlossaryPlaceholder) {
+    result = result ? `${result}\n\n${glossary}` : glossary;
+  }
+  return result;
 };
 
 // 字幕用户消息保持为纯 JSON，避免只读上下文污染模型的边界编号。

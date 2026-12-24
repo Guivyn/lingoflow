@@ -1022,6 +1022,86 @@ export const I18N = {
     zh: "缓存清理失败，请重试",
     en: "Failed to clear cache. Please try again.",
   },
+  glossary_and_scenario_title: {
+    zh: "术语表与场景预设",
+    en: "Glossary & scenario presets",
+  },
+  scenario_preset_label: {
+    zh: "场景 Prompt 预设",
+    en: "Scenario prompt preset",
+  },
+  scenario_preset_help: {
+    zh: "为 AI 翻译自动注入领域风格与专有名词保护约束；也可在网站规则中按站点单独指定。",
+    en: "Injects domain-specific style and terminology rules into AI prompts. Can also be overridden per site in Rules.",
+  },
+  scenario_preset_none: {
+    zh: "默认",
+    en: "Default",
+  },
+  scenario_preset_tech_docs: {
+    zh: "技术文档",
+    en: "Tech Docs",
+  },
+  scenario_preset_academic: {
+    zh: "学术论文",
+    en: "Academic Paper",
+  },
+  scenario_preset_finance: {
+    zh: "金融财经",
+    en: "Finance & Markets",
+  },
+  glossary_label: {
+    zh: "专业术语表",
+    en: "Terminology glossary",
+  },
+  glossary_help: {
+    zh: "AI 翻译时自动注入术语对照，避免专有名词误译；可在网站规则中按站点绑定不同术语表。",
+    en: "Automatically injects terminology mappings into AI translation prompts. Bind different glossaries per site in Rules.",
+  },
+  glossary_none: {
+    zh: "不启用",
+    en: "Disabled",
+  },
+  glossary_builtin_tech: {
+    zh: "技术文档（内置）",
+    en: "Tech Docs (Built-in)",
+  },
+  glossary_builtin_academic: {
+    zh: "学术论文（内置）",
+    en: "Academic Paper (Built-in)",
+  },
+  glossary_builtin_finance: {
+    zh: "金融财经（内置）",
+    en: "Finance & Markets (Built-in)",
+  },
+  glossary_custom_add: {
+    zh: "新增自定义术语表",
+    en: "Add custom glossary",
+  },
+  glossary_custom_help: {
+    zh: "每行一条，格式：原文 => 译文（例如：Attention => 注意力机制）。",
+    en: "One entry per line using 'Source => Target' (e.g., Attention => 注意力机制).",
+  },
+  glossary_name_placeholder: {
+    zh: "术语表名称（如：Rust 文档）",
+    en: "Glossary name (e.g., Rust Docs)",
+  },
+  glossary_save_btn: {
+    zh: "保存并启用",
+    en: "Save & activate",
+  },
+  glossary_delete_active: {
+    zh: "删除当前自定义术语表",
+    en: "Delete active custom glossary",
+  },
+  glossary_invalid_input: {
+    zh: "请填写术语表名称，并按「原文 => 译文」格式至少输入一条术语",
+    en: "Enter a glossary name and at least one 'Source => Target' entry.",
+  },
+  glossary_saved: {
+    zh: "已保存并启用术语表",
+    en: "Glossary saved and activated.",
+  },
   if_clear_cache: {
     zh: `翻译缓存策略`,
     en: `Translation cache policy`,

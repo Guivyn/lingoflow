@@ -203,6 +203,8 @@ const genTransReq = async ({ reqHook, ...args }) => {
     customBody,
     events,
     tone,
+    glossary = "",
+    scenarioPrompt = "",
     docInfo: externalDocInfo,
   } = args;
 
@@ -228,6 +230,8 @@ const genTransReq = async ({ reqHook, ...args }) => {
           texts,
           docInfo,
           tone,
+          glossary,
+          scenarioPrompt,
         })
       : buildSystemPrompt({
           systemPrompt: useBatchFetch ? systemPrompt : nobatchPrompt,
@@ -238,6 +242,8 @@ const genTransReq = async ({ reqHook, ...args }) => {
           texts,
           docInfo,
           tone,
+          glossary,
+          scenarioPrompt,
         });
 
     args.systemPrompt = baseSystemPrompt;
@@ -257,6 +263,7 @@ const genTransReq = async ({ reqHook, ...args }) => {
           texts,
           docInfo,
           tone,
+          glossary,
         });
   }
 

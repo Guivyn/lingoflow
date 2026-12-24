@@ -689,14 +689,42 @@ function ApiFields({ apiSlug, deleteApi, copyApi, onCollapse }) {
       </Stack>
       <AdvancedSettings title={i18n("advanced_settings", "高级设置")}>
         <Stack
-          spacing={3}
-          sx={{
-            pt: 1,
+          spacing={2.5}
+          sx={(theme) => ({
+            mt: 1,
+            p: { xs: 1.5, md: 2.5 },
+            borderRadius: "10px",
+            border: `1px solid ${theme.palette.divider}`,
+            bgcolor:
+              theme.palette.mode === "dark"
+                ? "rgba(255, 255, 255, 0.02)"
+                : "rgba(0, 0, 0, 0.015)",
             "& .MuiGrid-item": {
               flexBasis: { xs: "100%", lg: "50%" },
               maxWidth: { xs: "100%", lg: "50%" },
             },
-          }}
+            "& .MuiInputBase-root": {
+              borderRadius: "6px",
+              bgcolor:
+                theme.palette.mode === "dark"
+                  ? "rgba(255, 255, 255, 0.04)"
+                  : "#ffffff",
+            },
+            "& .MuiFilledInput-root": {
+              borderRadius: "6px",
+              border: `1px solid ${theme.palette.divider}`,
+              bgcolor:
+                theme.palette.mode === "dark"
+                  ? "rgba(255, 255, 255, 0.04)"
+                  : "#ffffff",
+              "&:before, &:after": {
+                display: "none",
+              },
+            },
+            "& input[type='number']": {
+              textAlign: "left",
+            },
+          })}
         >
           <Grid container spacing={2}>
             <Grid item xs={12} sm={12} md={6} lg={3}>
@@ -1364,21 +1392,40 @@ function ApiListItem({
         aria-label={api.apiName || api.apiType}
         selected={bulkMode ? checked : selected}
         onClick={handleContentClick}
-        sx={{
-          gap: 0.5,
+        sx={(theme) => ({
+          gap: 1,
           minWidth: 0,
           minHeight: 40,
           py: 0.75,
-          px: 0.5,
-          borderRadius: "4px",
-          "&.Mui-selected": {
-            bgcolor: "surfaceMuted",
-            boxShadow: "inset 2px 0 currentColor",
+          px: 1,
+          borderRadius: "8px",
+          transition: "background-color 140ms ease, color 140ms ease",
+          "& .drag-handle": {
+            opacity: 0.28,
+            transition: "opacity 140ms ease",
           },
-        }}
+          "&:hover .drag-handle": {
+            opacity: 0.85,
+          },
+          "&.Mui-selected": {
+            bgcolor:
+              theme.palette.mode === "dark"
+                ? "rgba(255, 255, 255, 0.08)"
+                : "rgba(196, 98, 60, 0.1)",
+            color: theme.palette.text.primary,
+            boxShadow: `inset 3px 0 0 ${theme.palette.primary.main}`,
+            "&:hover": {
+              bgcolor:
+                theme.palette.mode === "dark"
+                  ? "rgba(255, 255, 255, 0.11)"
+                  : "rgba(196, 98, 60, 0.14)",
+            },
+          },
+        })}
       >
         <Tooltip title={i18n("drag_to_reorder", "拖动调整顺序")}>
           <Box
+            className="drag-handle"
             draggable
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
@@ -1403,12 +1450,26 @@ function ApiListItem({
           sx={{
             minWidth: 0,
             flex: 1,
-            opacity: api.isDisabled ? 0.5 : 1,
+            fontSize: "0.92rem",
+            fontWeight: selected ? 600 : 400,
+            opacity: api.isDisabled ? 0.48 : 1,
             overflowWrap: "anywhere",
           }}
         >
           {api.apiName || api.apiType}
         </Typography>
+        <Box
+          sx={(theme) => ({
+            width: 7,
+            height: 7,
+            borderRadius: "50%",
+            flexShrink: 0,
+            bgcolor: api.isDisabled
+              ? theme.palette.action.disabled
+              : theme.palette.primary.main,
+            opacity: api.isDisabled ? 0.45 : 0.85,
+          })}
+        />
       </ListItemButton>
     </ListItem>
   );
@@ -1781,18 +1842,17 @@ export default function Apis() {
         >
           <Box
             sx={(theme) => ({
-              width: { xs: "100%", md: 195 },
-              flex: { xs: "0 0 auto", md: "0 0 195px" },
+              width: { xs: "100%", md: 220 },
+              flex: { xs: "0 0 auto", md: "0 0 220px" },
               height: { md: "100%" },
               overflowY: "auto",
-              borderRight: {
-                xs: 0,
-                md: 0,
-              },
-              borderBottom: {
-                xs: `1px solid ${theme.palette.divider}`,
-                md: 0,
-              },
+              p: 0.75,
+              borderRadius: "10px",
+              border: `1px solid ${theme.palette.divider}`,
+              bgcolor:
+                theme.palette.mode === "dark"
+                  ? "rgba(255, 255, 255, 0.025)"
+                  : "rgba(0, 0, 0, 0.018)",
             })}
           >
             <List disablePadding>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { CACHE_LIMITS } from "../../core/storage/constraints";
 import {
   Box,
@@ -36,6 +37,9 @@ import {
   MSG_CONTEXT_MENUS,
   MSG_UPDATE_CSP,
   DEFAULT_HTTP_TIMEOUT,
+  SCENARIO_PRESETS,
+  getAllGlossaries,
+  parseGlossaryText,
 } from "../../config";
 import { useShortcut } from "../../hooks/Shortcut";
 import { useRules } from "../../hooks/Rules";
@@ -90,6 +94,9 @@ export default function Settings({ section = "general" }) {
     });
   };
 
+  const [newGlossaryName, setNewGlossaryName] = useState("");
+  const [newGlossaryText, setNewGlossaryText] = useState("");
+
   // 清除本地网络请求翻译缓存
   const handleClearCache = async () => {
     try {
@@ -118,8 +125,49 @@ export default function Settings({ section = "general" }) {
     transInterval = 100,
     langDetector = "-",
     logLevel = 1,
+    glossaries = [],
+    activeGlossaryId = "",
+    activeScenarioPreset = "",
     preInit = true,
   } = setting;
+
+  const allGlossaries = getAllGlossaries(glossaries);
+
+  const handleSaveCustomGlossary = () => {
+    const trimmedName = newGlossaryName.trim();
+    const parsedTerms = parseGlossaryText(newGlossaryText);
+    if (!trimmedName || parsedTerms.length === 0) {
+      alert.warning(
+        i18n(
+          "glossary_invalid_input",
+          "请填写术语表名称，并按「原文 => 译文」格式至少输入一条术语"
+        )
+      );
+      return;
+    }
+    const id = `custom-${Date.now()}`;
+    const nextGlossaries = [
+      ...(Array.isArray(glossaries) ? glossaries : []),
+      { id, name: trimmedName, terms: parsedTerms },
+    ];
+    updateSetting({
+      glossaries: nextGlossaries,
+      activeGlossaryId: id,
+    });
+    setNewGlossaryName("");
+    setNewGlossaryText("");
+    alert.success(i18n("glossary_saved", "已保存并启用术语表"));
+  };
+
+  const handleDeleteCustomGlossary = (id) => {
+    const nextGlossaries = (Array.isArray(glossaries) ? glossaries : []).filter(
+      (item) => item.id !== id
+    );
+    updateSetting({
+      glossaries: nextGlossaries,
+      ...(activeGlossaryId === id ? { activeGlossaryId: "" } : {}),
+    });
+  };
   // 解构 FAB 悬浮球的显隐状态及点击后的默认交互行为
   const {
     isHide = false,
@@ -397,6 +445,114 @@ export default function Settings({ section = "general" }) {
                   <MenuItem value={0}>{i18n("fab_click_menu")}</MenuItem>
                   <MenuItem value={1}>{i18n("fab_click_translate")}</MenuItem>
                 </Select>
+              </SettingRow>
+            </SettingSection>
+            <SettingSection
+              title={i18n("glossary_and_scenario_title", "术语表与场景预设")}
+            >
+              <SettingRow
+                title={i18n("scenario_preset_label", "场景 Prompt 预设")}
+                description={i18n(
+                  "scenario_preset_help",
+                  "为 AI 翻译自动注入领域风格与专有名词保护约束；也可在网站规则中按站点单独指定。"
+                )}
+              >
+                <Select
+                  fullWidth
+                  variant="standard"
+                  name="activeScenarioPreset"
+                  value={activeScenarioPreset}
+                  onChange={handleChange}
+                >
+                  {SCENARIO_PRESETS.map((preset) => (
+                    <MenuItem key={preset.id || "default"} value={preset.id}>
+                      {i18n(preset.nameKey, preset.name)}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </SettingRow>
+              <SettingRow
+                title={i18n("glossary_label", "专业术语表")}
+                description={i18n(
+                  "glossary_help",
+                  "AI 翻译时自动注入术语对照，避免专有名词误译；可在网站规则中按站点绑定不同术语表。"
+                )}
+              >
+                <Select
+                  fullWidth
+                  variant="standard"
+                  name="activeGlossaryId"
+                  value={activeGlossaryId}
+                  onChange={handleChange}
+                >
+                  <MenuItem value="">
+                    {i18n("glossary_none", "不启用")}
+                  </MenuItem>
+                  {allGlossaries.map((item) => (
+                    <MenuItem key={item.id} value={item.id}>
+                      {item.builtin
+                        ? i18n(item.nameKey, item.name)
+                        : `${item.name} (${item.terms?.length || 0})`}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </SettingRow>
+              <SettingRow
+                title={i18n("glossary_custom_add", "新增自定义术语表")}
+                description={i18n(
+                  "glossary_custom_help",
+                  "每行一条，格式：原文 => 译文（例如：Attention => 注意力机制）。"
+                )}
+                align="start"
+                controlMinWidth={360}
+                controlMaxWidth="100%"
+              >
+                <Stack spacing={1.5} sx={{ width: "100%" }}>
+                  <Input
+                    fullWidth
+                    variant="standard"
+                    placeholder={i18n(
+                      "glossary_name_placeholder",
+                      "术语表名称（如：Rust 文档）"
+                    )}
+                    value={newGlossaryName}
+                    onChange={(e) => setNewGlossaryName(e.target.value)}
+                  />
+                  <Input
+                    fullWidth
+                    variant="standard"
+                    multiline
+                    minRows={3}
+                    maxRows={6}
+                    placeholder={"Zero-shot => 零样本\nHydration => 水合"}
+                    value={newGlossaryText}
+                    onChange={(e) => setNewGlossaryText(e.target.value)}
+                  />
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      onClick={handleSaveCustomGlossary}
+                    >
+                      {i18n("glossary_save_btn", "保存并启用")}
+                    </Button>
+                    {activeGlossaryId &&
+                      (Array.isArray(glossaries) ? glossaries : []).some(
+                        (item) => item.id === activeGlossaryId
+                      ) && (
+                        <Button
+                          size="small"
+                          color="error"
+                          variant="text"
+                          onClick={() =>
+                            handleDeleteCustomGlossary(activeGlossaryId)
+                          }
+                        >
+                          {i18n("glossary_delete_active", "删除当前自定义术语表")}
+                        </Button>
+                      )}
+                  </Stack>
+                </Stack>
               </SettingRow>
             </SettingSection>
             <AdvancedSettings title={i18n("advanced_settings", "高级设置")}>

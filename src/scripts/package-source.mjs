@@ -111,10 +111,11 @@ export async function packageSource({ targetDir }) {
     }
   }
 
+  const targetFolder = path.basename(targetDir);
   const originalCwd = $.cwd;
   try {
     $.cwd = path.join(root, "build");
-    await $`pnpm exec bestzip chrome/corresponding-source.zip corresponding-source`;
+    await $`pnpm exec bestzip ${targetFolder}/corresponding-source.zip corresponding-source`;
   } finally {
     $.cwd = originalCwd;
   }

@@ -51,14 +51,19 @@ function getTranslatePromptCacheScope(apiSetting = {}) {
 }
 
 function getPromptCacheFields(apiSetting = {}, promptScope) {
+  const glossary = apiSetting.glossary || "";
+  const scenarioPrompt = apiSetting.scenarioPrompt || "";
+
   if (promptScope === PROMPT_CACHE_SCOPE_BATCH) {
-    return [apiSetting.systemPrompt || ""];
+    return [apiSetting.systemPrompt || "", glossary, scenarioPrompt];
   }
 
   if (promptScope === PROMPT_CACHE_SCOPE_NOBATCH) {
     return [
       apiSetting.nobatchPrompt || "",
       apiSetting.nobatchUserPrompt ?? defaultNobatchUserPrompt,
+      glossary,
+      scenarioPrompt,
     ];
   }
 

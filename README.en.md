@@ -97,9 +97,7 @@ First install opens **Quick start** (optional/skippable); the default Microsoft 
 ## Development & details
 
 <!-- release-standard:start -->
-
 **v2.1.0** · Node.js **22** · pnpm **11.18.0**
-
 <!-- release-standard:end -->
 
 <details>

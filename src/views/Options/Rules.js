@@ -36,7 +36,10 @@ import {
   DEFAULT_TRANS_TAG,
   OPT_SPLIT_PARAGRAPH_DISABLE,
   OPT_SPLIT_PARAGRAPH_ALL,
+  SCENARIO_PRESETS,
+  getAllGlossaries,
 } from "../../config";
+import { useSetting } from "../../hooks/Setting";
 import { useState, useEffect, useMemo } from "react";
 import { useI18n } from "../../hooks/I18n";
 import { useRules } from "../../hooks/Rules";
@@ -74,6 +77,11 @@ function RuleFields({ rule, rules, setShow, setKeyword }) {
   const { enabledApis } = useApiList();
   // 获取自定义文本样式列表
   const { allTextStyles } = useAllTextStyles();
+  const { setting } = useSetting();
+  const allGlossaries = useMemo(
+    () => getAllGlossaries(setting?.glossaries),
+    [setting?.glossaries]
+  );
 
   // 当传入的 rule 发生改变时（如切换了编辑的规则），同步更新表单的初始值和当前值
   useEffect(() => {
@@ -98,6 +106,8 @@ function RuleFields({ rule, rules, setShow, setKeyword }) {
     injectCss = "", // 页面注入 CSS 样式
     enableScripts = false, // 是否允许该规则执行 JS/Hook 脚本
     apiSlug, // 指定的翻译服务标识
+    glossaryId = GLOBAL_KEY, // 绑定的术语表 ID
+    scenarioPreset = GLOBAL_KEY, // 绑定的场景 Prompt 预设
     fromLang, // 源语言
     toLang, // 目标语言
     textStyle, // 预设译文样式 slug
@@ -330,6 +340,49 @@ function RuleFields({ rule, rules, setShow, setKeyword }) {
                 {enabledApis.map((api) => (
                   <MenuItem key={api.apiSlug} value={api.apiSlug}>
                     {api.apiName}
+                  </MenuItem>
+                ))}
+              </Select>
+            </Grid>
+            {/* 场景 Prompt 预设绑定 */}
+            <Grid item xs={12} sm={12} md={6} lg={3}>
+              <Select
+                size="small"
+                fullWidth
+                name="scenarioPreset"
+                value={scenarioPreset}
+                label={i18n("scenario_preset_label", "场景 Prompt 预设")}
+                disabled={disabled}
+                onChange={handleChange}
+              >
+                {GlobalItem}
+                {SCENARIO_PRESETS.map((preset) => (
+                  <MenuItem key={preset.id || "default"} value={preset.id}>
+                    {i18n(preset.nameKey, preset.name)}
+                  </MenuItem>
+                ))}
+              </Select>
+            </Grid>
+            {/* 专业术语表绑定 */}
+            <Grid item xs={12} sm={12} md={6} lg={3}>
+              <Select
+                size="small"
+                fullWidth
+                name="glossaryId"
+                value={glossaryId}
+                label={i18n("glossary_label", "专业术语表")}
+                disabled={disabled}
+                onChange={handleChange}
+              >
+                {GlobalItem}
+                <MenuItem value="">
+                  {i18n("glossary_none", "不启用")}
+                </MenuItem>
+                {allGlossaries.map((item) => (
+                  <MenuItem key={item.id} value={item.id}>
+                    {item.builtin
+                      ? i18n(item.nameKey, item.name)
+                      : item.name}
                   </MenuItem>
                 ))}
               </Select>

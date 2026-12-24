@@ -16,6 +16,11 @@ import {
 } from "../config";
 import { resolveApiPromptSettings } from "../config/prompt";
 import {
+  resolveActiveGlossary,
+  resolveScenarioPrompt,
+  formatGlossaryForPrompt,
+} from "../config/glossary";
+import {
   getPlainTextChunkLimit,
   readNextPlainTextChunk,
 } from "../core/scanner/plainTextChunking";
@@ -1038,6 +1043,22 @@ export class Translator {
       this.#setting.prompts,
       this.#setting.subtitleSetting
     );
+
+    const activeGlossary = resolveActiveGlossary({
+      rule: this.#rule,
+      setting: this.#setting,
+    });
+    const formattedGlossary = formatGlossaryForPrompt(activeGlossary, [text]);
+    const scenarioPrompt = resolveScenarioPrompt({
+      rule: this.#rule,
+      setting: this.#setting,
+    });
+    if (formattedGlossary) {
+      apiSetting.glossary = formattedGlossary;
+    }
+    if (scenarioPrompt) {
+      apiSetting.scenarioPrompt = scenarioPrompt;
+    }
 
     const apisMap = this.#apisMap;
 

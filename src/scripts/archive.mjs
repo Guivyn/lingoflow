@@ -30,7 +30,13 @@ for (const name of oldZips) {
  * @property {string} source - 要打包的源（文件或目录名）
  * @property {string} [cwd]  - (可选) 执行打包命令时所在的目录。
  */
-const tasks = [{ output: "chrome.zip", source: "chrome" }];
+const tasks = [];
+if (await fs.pathExists(path.join(buildDir, "chrome"))) {
+  tasks.push({ output: "chrome.zip", source: "chrome" });
+}
+if (await fs.pathExists(path.join(buildDir, "firefox"))) {
+  tasks.push({ output: "firefox.zip", source: "firefox" });
+}
 
 try {
   for (const task of tasks) {
@@ -43,14 +49,18 @@ try {
       $.cwd = previousCwd;
     }
   }
-  await rm(path.join(buildDir, "edge"), { recursive: true, force: true });
-  await copyDirectory(path.join(buildDir, "chrome"), path.join(buildDir, "edge"), {
-    recursive: true,
-  });
-  await copyFile(
-    path.join(buildDir, "chrome.zip"),
-    path.join(buildDir, "edge.zip")
-  );
+  if (await fs.pathExists(path.join(buildDir, "chrome"))) {
+    await rm(path.join(buildDir, "edge"), { recursive: true, force: true });
+    await copyDirectory(
+      path.join(buildDir, "chrome"),
+      path.join(buildDir, "edge"),
+      { recursive: true }
+    );
+    await copyFile(
+      path.join(buildDir, "chrome.zip"),
+      path.join(buildDir, "edge.zip")
+    );
+  }
   console.log(chalk.green("\nZip created successfully."));
 } catch (err) {
   console.error(chalk.red("❌ Error during zipping:"), err);

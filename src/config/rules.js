@@ -80,6 +80,8 @@ export const DEFAULT_RULE = {
   ignoreSelector: "", // 额外指定不进行翻译的 CSS 屏蔽选择器
   splitParagraph: GLOBAL_KEY, // 拆分长段落的策略
   splitLength: 0, // 段落切分触发字符长度阈值
+  glossaryId: GLOBAL_KEY, // 本网页绑定的术语表 ID (继承全局 "*"、禁用 "" 或指定 ID)
+  scenarioPreset: GLOBAL_KEY, // 本网页绑定的场景 Prompt 预设 (继承全局 "*"、默认 "" 或指定预设)
 };
 
 // 全局兜底规则：当网页没有匹配的特定规则时，采用此默认规则
@@ -125,6 +127,8 @@ export const GLOBAL_RULE = {
   ignoreSelector: DEFAULT_IGNORE_SELECTOR,
   splitParagraph: OPT_SPLIT_PARAGRAPH_DISABLE,
   splitLength: 100,
+  glossaryId: GLOBAL_KEY,
+  scenarioPreset: GLOBAL_KEY,
   transOrder: "original-first", // 文本顺序：原文在上 ("original-first") 或 译文在上 ("translation-first")
 };
 

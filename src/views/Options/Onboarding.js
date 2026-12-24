@@ -504,15 +504,16 @@ export default function Onboarding() {
               <Typography
                 component="div"
                 sx={{
-                  color: theme.palette.primary.main,
+                  color: "text.secondary",
                   fontFamily: tokens.font.display,
-                  fontSize: tokens.font.sizeSection,
-                  fontWeight: tokens.font.weightSemibold,
+                  fontSize: tokens.font.sizeBody,
+                  fontWeight: tokens.font.weightMedium,
+                  letterSpacing: "0.02em",
                 }}
               >
                 LingoFlow{" "}
-                <Box component="span" sx={{ color: "text.primary" }}>
-                  灵语
+                <Box component="span" sx={{ color: "text.disabled" }}>
+                  · 灵语
                 </Box>
               </Typography>
               <Typography
@@ -545,10 +546,13 @@ export default function Onboarding() {
             activeStep={step}
             alternativeLabel
             sx={{
-              "& .MuiStepIcon-root.Mui-active, & .MuiStepIcon-root.Mui-completed":
-                {
-                  color: "primary.main",
-                },
+              "& .MuiStepIcon-root.Mui-active": {
+                color: "primary.main",
+              },
+              "& .MuiStepIcon-root.Mui-completed": {
+                color: "text.secondary",
+                opacity: 0.72,
+              },
               "& .MuiStepLabel-label": {
                 fontFamily: tokens.font.body,
                 fontSize: tokens.font.sizeCaption,
@@ -735,8 +739,9 @@ export default function Onboarding() {
                   sx={{
                     px: 2.5,
                     py: 2,
+                    borderRadius: `${tokens.radius.sm}px`,
                     bgcolor: theme.palette.action.hover,
-                    borderLeft: `3px solid ${theme.palette.primary.main}`,
+                    borderLeft: `2px solid ${theme.palette.divider}`,
                   }}
                 >
                   <Typography sx={{ color: "text.primary", lineHeight: 1.7 }}>
@@ -746,7 +751,7 @@ export default function Onboarding() {
                     )}
                   </Typography>
                   <Typography
-                    sx={{ mt: 1, color: "primary.main", lineHeight: 1.7 }}
+                    sx={{ mt: 0.75, color: "text.secondary", lineHeight: 1.7 }}
                   >
                     {copy(
                       "onboarding_example_translation",
@@ -767,7 +772,7 @@ export default function Onboarding() {
                       {translatedExampleSource}
                     </Typography>
                     <Typography
-                      sx={{ mt: 1, color: "primary.main", lineHeight: 1.7 }}
+                      sx={{ mt: 0.75, color: "text.secondary", lineHeight: 1.7 }}
                     >
                       {exampleTranslation}
                     </Typography>
@@ -789,8 +794,19 @@ export default function Onboarding() {
                 ) : (
                   <Button
                     variant="text"
+                    color="inherit"
                     onClick={() => handleStepAction("back-to-service")}
-                    sx={{ alignSelf: "flex-start" }}
+                    sx={{
+                      alignSelf: "flex-start",
+                      color: "text.secondary",
+                      px: 0,
+                      minWidth: 0,
+                      "&:hover": {
+                        bgcolor: "transparent",
+                        color: "text.primary",
+                        textDecoration: "underline",
+                      },
+                    }}
                   >
                     {copy("onboarding_configure_service", "去配置翻译服务")}
                   </Button>
@@ -826,8 +842,10 @@ export default function Onboarding() {
                       <Typography
                         component="span"
                         sx={{
-                          color: "primary.main",
-                          fontWeight: tokens.font.weightSemibold,
+                          color: "text.disabled",
+                          fontVariantNumeric: "tabular-nums",
+                          fontWeight: tokens.font.weightMedium,
+                          fontSize: tokens.font.sizeCaption,
                         }}
                       >
                         0{index + 1}

@@ -97,9 +97,7 @@
 ## 开发与更多说明
 
 <!-- release-standard:start -->
-
 **v2.1.0** · Node.js **22** · pnpm **11.18.0**
-
 <!-- release-standard:end -->
 
 <details>
