@@ -61,6 +61,13 @@ export default defineConfig({
       "process.env.REACT_APP_VERSION": JSON.stringify(
         process.env.REACT_APP_VERSION || parsed.REACT_APP_VERSION || ""
       ),
+      "process.env": JSON.stringify({
+        ...parsed,
+        NODE_ENV: process.env.NODE_ENV || "production",
+        REACT_APP_CLIENT: process.env.REACT_APP_CLIENT || "chrome",
+        REACT_APP_VERSION:
+          process.env.REACT_APP_VERSION || parsed.REACT_APP_VERSION || "",
+      }),
     },
   },
   html: {

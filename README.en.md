@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/nbpgdegeoknojoepckgojkomigbjacge"><img src="https://img.shields.io/badge/Chrome%20Web%20Store-v2.1.0-4285F4?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome Web Store"></a>
   <a href="https://microsoftedge.microsoft.com/addons/detail/ffilimokbadgomhmjipmgkkliamejndh"><img src="https://img.shields.io/badge/Edge%20Add--ons-v2.1.0-0078D7?style=flat-square&logo=microsoftedge&logoColor=white" alt="Microsoft Edge Add-ons"></a>
-  <a href="https://github.com/Guivyn/lingoflow/releases/latest"><img src="https://img.shields.io/badge/GitHub%20Releases-v2.1.0-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub Releases"></a>
+  <a href="https://github.com/Guivyn/lingoflow/releases/latest"><img src="https://img.shields.io/badge/GitHub%20Releases-v2.2.0-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub Releases"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0"></a>
 </p>
 
@@ -32,9 +32,10 @@
 | **Built for real reading flow** | Viewport-first webpage translation with progressive streaming; YouTube bilingual subtitles with dedicated caption scheduling and optional AI segmentation |
 | **Transparent & auditable** | Byte-identical Manifest V3 packages for Chrome and Edge with SHA-256 checksums and corresponding source archives |
 
-## Core features (v2.1.0)
+## Core features (v2.2.0)
 
 - **Bilingual webpage translation:** Visible content takes priority with progressive streaming while keeping the original text alongside.
+- **Terminology glossary & scenario presets:** Built-in Tech Docs, Academic Paper, and Finance presets + custom glossaries with per-site rule binding, automatically injected into AI prompts.
 - **Selection & hover lookup:** Instant in-page translation with dictionary lookup and input suggestions.
 - **YouTube bilingual subtitles:** Sentence splitting, caption scheduling, and custom styles; AI segmentation is optional. [How subtitles work](docs/youtube-translation.md)
 - **Site rules & auto-translation:** Dynamic-page observation and per-site defaults. [Automatic translation](docs/auto-translation.md) · [User guide](https://guivyn.github.io/lingoflow/guide/)
@@ -97,7 +98,7 @@ First install opens **Quick start** (optional/skippable); the default Microsoft 
 ## Development & details
 
 <!-- release-standard:start -->
-**v2.1.0** · Node.js **22** · pnpm **11.18.0**
+**v2.2.0** · Node.js **22** · pnpm **11.18.0**
 <!-- release-standard:end -->
 
 <details>
@@ -112,6 +113,7 @@ pnpm test:ci      # single non-interactive test run
 pnpm lint         # ESLint
 pnpm build        # build extension into build/chrome/
 pnpm build+zip    # build chrome.zip / edge.zip, SHA-256 & report
+pnpm build:firefox+zip # build & package Firefox MV3 (build/firefox.zip)
 pnpm site:build   # build GitHub Pages site
 ```
 

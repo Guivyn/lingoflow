@@ -1,3 +1,5 @@
+import { requestStream } from "./requestStream";
+
 var mockConnect = jest.fn();
 var mockLastError;
 
@@ -18,8 +20,6 @@ jest.mock("./request", () => ({
   normalizeHttpTimeout: jest.fn((timeout) => timeout),
   resolveHttpTimeout: jest.fn(async () => 30),
 }));
-
-import { requestStream } from "./requestStream";
 
 const createEvent = () => {
   let listener;

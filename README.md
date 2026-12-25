@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/nbpgdegeoknojoepckgojkomigbjacge"><img src="https://img.shields.io/badge/Chrome%20Web%20Store-v2.1.0-4285F4?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome Web Store"></a>
   <a href="https://microsoftedge.microsoft.com/addons/detail/ffilimokbadgomhmjipmgkkliamejndh"><img src="https://img.shields.io/badge/Edge%20Add--ons-v2.1.0-0078D7?style=flat-square&logo=microsoftedge&logoColor=white" alt="Microsoft Edge Add-ons"></a>
-  <a href="https://github.com/Guivyn/lingoflow/releases/latest"><img src="https://img.shields.io/badge/GitHub%20Releases-v2.1.0-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub Releases"></a>
+  <a href="https://github.com/Guivyn/lingoflow/releases/latest"><img src="https://img.shields.io/badge/GitHub%20Releases-v2.2.0-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub Releases"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0"></a>
 </p>
 
@@ -32,9 +32,10 @@
 | **面向阅读的调度体验** | 网页翻译可见区域优先 + 流式渐进渲染；YouTube 双语字幕支持独立字幕调度与可选 AI 分句 |
 | **透明可审计** | Chrome / Edge 双端使用字节完全相同的 Manifest V3 包，附带 SHA-256 校验与对应源码归档 |
 
-## 核心能力（v2.1.0）
+## 核心能力（v2.2.0）
 
 - **双语网页翻译**：可见内容优先，保留原文对照，支持流式翻译逐步显示译文。
+- **专业术语表与场景预设**：内置技术文档、学术论文、金融财经场景 Prompt 与术语表，支持自定义术语表与按站点绑定，AI 翻译时自动注入。
 - **划词与悬停翻译**：选中或悬停文字即时查译，支持词典查询与输入联想。
 - **YouTube 双语字幕**：支持分句、字幕调度与样式设置；AI 分句为可选增强。[字幕实现](docs/youtube-translation.md)
 - **网站规则与自动翻译**：适配动态页面监听与站点级默认行为。[自动翻译](docs/auto-translation.md) · [使用指南](https://guivyn.github.io/lingoflow/guide/)
@@ -97,7 +98,7 @@
 ## 开发与更多说明
 
 <!-- release-standard:start -->
-**v2.1.0** · Node.js **22** · pnpm **11.18.0**
+**v2.2.0** · Node.js **22** · pnpm **11.18.0**
 <!-- release-standard:end -->
 
 <details>
@@ -112,6 +113,7 @@ pnpm test:ci      # 单次单元测试
 pnpm lint         # ESLint
 pnpm build        # 构建扩展至 build/chrome/
 pnpm build+zip    # 生成 chrome.zip / edge.zip、SHA-256 与构建报告
+pnpm build:firefox+zip # 构建并打包 Firefox MV3（build/firefox.zip）
 pnpm site:build   # 构建 GitHub Pages 静态站点
 ```
 

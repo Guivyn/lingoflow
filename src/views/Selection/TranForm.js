@@ -466,7 +466,8 @@ export default function TranForm({
               maxRows={10}
               sx={{
                 "& textarea": {
-                  resize: "vertical",
+                  resize: "none",
+                  paddingRight: "32px",
                 },
               }}
               value={editText}
