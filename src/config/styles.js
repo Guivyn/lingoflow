@@ -19,22 +19,25 @@ export const OPT_STYLE_SIDE_RAIL = "side_rail"; // 侧栏竖线 (无底色轻引
 export const OPT_STYLE_GRADIENT = "gradient"; // 译文字体自带渐变色填充
 export const OPT_STYLE_COLORFUL = "colorful"; // 多彩斑斓的视觉效果
 export const OPT_STYLE_BOLD = "bold"; // 加粗译文
+export const OPT_STYLE_BLUR = "blur"; // 模糊学习模式（悬停清晰显译）
+export const OPT_STYLE_MUTED = "muted"; // 轻灰随行（弱化译文，聚焦原文）
+export const OPT_STYLE_EDITORIAL = "editorial"; // 书页批注（暖纸轻底 + 左侧细主色线）
+export const OPT_STYLE_SOFT_CARD = "soft_card"; // 轻盈标签块（极简自适应细边框）
 export const OPT_STYLE_ALL = [
   OPT_STYLE_NONE,
   OPT_STYLE_BOLD,
+  OPT_STYLE_BLUR,
+  OPT_STYLE_MUTED,
+  OPT_STYLE_EDITORIAL,
+  OPT_STYLE_SOFT_CARD,
   OPT_STYLE_LINE,
   OPT_STYLE_DOTLINE,
   OPT_STYLE_DASHLINE,
-  OPT_STYLE_DASHLINE_BOLD,
   OPT_STYLE_WAVYLINE,
-  OPT_STYLE_WAVYLINE_BOLD,
   OPT_STYLE_DASHBOX,
-  OPT_STYLE_DASHBOX_BOLD,
   OPT_STYLE_PAPER,
   OPT_STYLE_HIGHLIGHT,
-  OPT_STYLE_BLOCKQUOTE,
   OPT_STYLE_SIDE_RAIL,
-  OPT_STYLE_GRADIENT,
   OPT_STYLE_COLORFUL,
 ];
 

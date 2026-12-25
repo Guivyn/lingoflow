@@ -20,6 +20,10 @@ import {
   OPT_STYLE_DASHBOX_BOLD,
   OPT_STYLE_DASHLINE_BOLD,
   OPT_STYLE_WAVYLINE_BOLD,
+  OPT_STYLE_BLUR,
+  OPT_STYLE_MUTED,
+  OPT_STYLE_EDITORIAL,
+  OPT_STYLE_SOFT_CARD,
 } from "../config";
 import { tokens } from "../ui/theme/tokens";
 
@@ -200,6 +204,40 @@ const genBuiltinStyles = () => ({
   [OPT_STYLE_BOLD]: `
     font-weight: 700;
   `,
+  // 模糊学习（悬停显译）
+  [OPT_STYLE_BLUR]: `
+    filter: blur(4px);
+    opacity: 0.78;
+    cursor: pointer;
+    transition: filter ${tokens.motion.fast}ms ${tokens.motion.easing},
+      opacity ${tokens.motion.fast}ms ${tokens.motion.easing};
+  `,
+  // 轻灰随行
+  [OPT_STYLE_MUTED]: `
+    opacity: 0.68;
+    font-size: 0.94em;
+    transition: opacity ${tokens.motion.fast}ms ${tokens.motion.easing};
+  `,
+  // 书页批注
+  [OPT_STYLE_EDITORIAL]: `
+    display: block;
+    padding: 0.25em 0.6em;
+    margin-top: 0.2em;
+    border-inline-start: 2px solid var(--lf-tr-color, ${ACCENT});
+    background: var(--lf-tr-soft, ${PAPER_BG});
+    border-radius: 0 0.35em 0.35em 0;
+  `,
+  // 轻盈标签块
+  [OPT_STYLE_SOFT_CARD]: `
+    display: block;
+    padding: 0.3em 0.65em;
+    margin-top: 0.25em;
+    border: 1px solid color-mix(in srgb, var(--lf-tr-color, ${ACCENT}) 24%, transparent);
+    border-radius: 0.45em;
+    background: var(--lf-tr-soft, ${PAPER_BG});
+    transition: border-color ${tokens.motion.fast}ms ${tokens.motion.easing},
+      box-shadow ${tokens.motion.fast}ms ${tokens.motion.easing};
+  `,
 });
 
 // 各样式在 hover 时的增强规则，避免在样式字符串里散写嵌套选择器。
@@ -212,6 +250,9 @@ const HOVER_RULES = {
   [OPT_STYLE_WAVYLINE_BOLD]: "opacity: 1;",
   [OPT_STYLE_BLOCKQUOTE]: "opacity: 1;",
   [OPT_STYLE_COLORFUL]: "filter: saturate(1.2) brightness(1.05);",
+  [OPT_STYLE_BLUR]: "filter: none; opacity: 1;",
+  [OPT_STYLE_MUTED]: "opacity: 0.95;",
+  [OPT_STYLE_SOFT_CARD]: `border-color: color-mix(in srgb, var(--lf-tr-color, ${ACCENT}) 48%, transparent); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);`,
 };
 
 const DESCENDANT_RULES = {
